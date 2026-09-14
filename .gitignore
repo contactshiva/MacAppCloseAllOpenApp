@@ -1,0 +1,28 @@
+# Build & Distribution Artifacts
+build/
+dist/
+CloseAll.app/
+main
+
+# Temporary & Cache Files
+*.o
+*.swp
+*.swo
+*~
+.DS_Store
+.Trashes
+.Spotlight-V100
+.AppleDouble
+.LSOverride
+
+# Xcode / Developer Files
+xcuserdata/
+*.xcworkspace/
+*.xcodeproj/
+DerivedData/
+
+# IDE & Editor Specific
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
