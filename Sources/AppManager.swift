@@ -115,7 +115,7 @@ public final class AppManager: ObservableObject {
                 regularList.append(item)
             } else if app.activationPolicy == .accessory {
                 // Filter out critical core system processes that should never be shown or touched
-                if !isCoreSystemAccessory(bundleID: bundleID, name: name) {
+                if !isCoreSystemAccessory(bundleID: bundleID, name: name, bundleURL: app.bundleURL) {
                     accessoryList.append(item)
                 }
             }
@@ -135,7 +135,14 @@ public final class AppManager: ObservableObject {
         }
     }
 
-    private func isCoreSystemAccessory(bundleID: String, name: String) -> Bool {
+    private func isCoreSystemAccessory(bundleID: String, name: String, bundleURL: URL?) -> Bool {
+        // Protect any binary located in /System or /usr
+        if let path = bundleURL?.path {
+            if path.hasPrefix("/System") || path.hasPrefix("/usr") {
+                return true
+            }
+        }
+
         let criticalIDs: Set<String> = [
             "com.apple.loginwindow",
             "com.apple.coreservices.uiagent",
@@ -234,9 +241,10 @@ public final class AppManager: ObservableObject {
 
             // Stage 3 & 4: If stubborn apps remain and escalation or force is enabled
             if !remainingPIDs.isEmpty && (force || settings.escalateToForceQuit) {
-                // Try SIGTERM first for processes that ignore AppleEvents (Electron/Qt/Telegram/cross-platform)
-                for pid in remainingPIDs {
-                    kill(pid, SIGTERM)
+                // Try SIGTERM first on active apps that ignore AppleEvents (Electron/Qt/Telegram/cross-platform)
+                let activeAppsToSignal = self.workspace.runningApplications.filter { remainingPIDs.contains($0.processIdentifier) && !$0.isTerminated }
+                for app in activeAppsToSignal {
+                    kill(app.processIdentifier, SIGTERM)
                 }
 
                 // Poll for 500ms
@@ -251,7 +259,7 @@ public final class AppManager: ObservableObject {
 
                 // Final escalation: SIGKILL / forceTerminate for hung or refusing apps
                 if !remainingPIDs.isEmpty {
-                    let appsToForceKill = self.workspace.runningApplications.filter { remainingPIDs.contains($0.processIdentifier) }
+                    let appsToForceKill = self.workspace.runningApplications.filter { remainingPIDs.contains($0.processIdentifier) && !$0.isTerminated }
                     for app in appsToForceKill {
                         app.forceTerminate()
                         kill(app.processIdentifier, SIGKILL)
