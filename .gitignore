@@ -4,6 +4,11 @@ dist/
 CloseAll.app/
 main
 
+# Environment & Sensitive Credentials
+.env
+*.env
+.env.*
+
 # Temporary & Cache Files
 *.o
 *.swp

@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CloseAll for macOS — 1-Click Quit All Applications Utility for Mac</title>
+    <meta name="description" content="Native 1-click utility to close all open applications on macOS in milliseconds. Features Dock 1-click, Menu Bar popover, smart whitelist, and 1-click undo reopen.">
+    <meta name="keywords" content="close all apps mac, quit all apps mac, close all open apps macos, macbook quit all applications, quit all open apps mac, mac dock close all apps, force quit all mac, closeall macos, contactshiva mac app">
+    <meta name="author" content="Noteskart Technology & Shiva">
+    <link rel="canonical" href="https://noteskart.com/closeall.php">
+    
+    <!-- Open Graph -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="CloseAll for macOS — 1-Click Quit All Applications Utility for Mac">
+    <meta property="og:description" content="Close all open applications on macOS in milliseconds with 1 click.">
+    <meta property="og:url" content="https://noteskart.com/closeall.php">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-glow: rgba(99, 102, 241, 0.4);
+            --secondary: #06b6d4;
+            --dark-bg: #0b0f19;
+            --card-bg: rgba(255, 255, 255, 0.04);
+            --border: rgba(255, 255, 255, 0.1);
+            --text: #f8fafc;
+            --text-muted: #94a3b8;
+            --font: 'Outfit', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background-color: var(--dark-bg);
+            color: var(--text);
+            font-family: var(--font);
+            line-height: 1.6;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 50% 10%, rgba(99, 102, 241, 0.15), transparent 60%),
+                radial-gradient(circle at 90% 80%, rgba(6, 182, 212, 0.1), transparent 50%);
+        }
+        .container {
+            max-width: 1140px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+        header {
+            padding: 24px 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border);
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.3rem;
+            font-weight: 800;
+            text-decoration: none;
+            color: #fff;
+        }
+        .logo-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 9px;
+            background: linear-gradient(135deg, #ef4444, #ec4899);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+        }
+        .nav-links {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+        .nav-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.95rem;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+        .nav-links a:hover { color: #fff; }
+        
+        .hero {
+            padding: 100px 0 60px;
+            text-align: center;
+        }
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 16px;
+            border-radius: 30px;
+            background: rgba(99, 102, 241, 0.12);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            color: #818cf8;
+            font-size: 0.88rem;
+            font-weight: 600;
+            margin-bottom: 24px;
+        }
+        h1 {
+            font-size: clamp(2.5rem, 5vw, 4rem);
+            font-weight: 800;
+            line-height: 1.15;
+            margin-bottom: 20px;
+        }
+        .gradient-text {
+            background: linear-gradient(135deg, #818cf8, #22d3ee);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        p.subtitle {
+            font-size: 1.2rem;
+            max-width: 760px;
+            margin: 0 auto 36px;
+            color: var(--text-muted);
+        }
+        .btn-group {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px 28px;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #6366f1, #06b6d4);
+            color: white;
+            box-shadow: 0 10px 20px -5px var(--primary-glow);
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 30px -5px var(--primary-glow);
+        }
+        .btn-outline {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            color: var(--text);
+        }
+        .btn-outline:hover {
+            background: rgba(255, 255, 255, 0.08);
+            transform: translateY(-2px);
+        }
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 24px;
+            margin: 60px 0;
+        }
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 28px;
+            backdrop-filter: blur(16px);
+            transition: transform 0.3s;
+        }
+        .card:hover { transform: translateY(-4px); }
+        .card-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            margin-bottom: 18px;
+        }
+        footer {
+            padding: 40px 0;
+            text-align: center;
+            border-top: 1px solid var(--border);
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+        footer a { color: var(--secondary); text-decoration: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <a href="https://noteskart.com/closeall.php" class="logo">
+                <div class="logo-icon"><i class="fas fa-xmark"></i></div>
+                <span>CloseAll<span style="color: #06b6d4;">.</span></span>
+            </a>
+            <div class="nav-links">
+                <a href="https://noteskart.com/closeall.php" target="_blank">Official Website</a>
+                <a href="https://noteskart.com/products.php" target="_blank">More Products</a>
+                <a href="https://github.com/contactshiva/MacAppCloseAllOpenApp" target="_blank"><i class="fab fa-github"></i> GitHub</a>
+            </div>
+        </header>
+
+        <section class="hero">
+            <div class="pill"><i class="fab fa-apple"></i> macOS 13.0+ &bull; Apple Silicon &amp; Intel 64-bit</div>
+            <h1>Close All Open Apps on Mac.<br><span class="gradient-text">With Exactly 1 Click.</span></h1>
+            <p class="subtitle">
+                The native, blazing-fast macOS desktop utility to terminate running applications in under 200ms. Sits in your Dock and Menu Bar with safe whitelisting and 1-click undo.
+            </p>
+            <div class="btn-group">
+                <a href="https://github.com/contactshiva/MacAppCloseAllOpenApp/releases/latest/download/CloseAll.dmg" class="btn btn-primary">
+                    <i class="fas fa-download"></i> Download CloseAll.dmg
+                </a>
+                <a href="https://github.com/contactshiva/MacAppCloseAllOpenApp/releases/latest/download/CloseAll.pkg" class="btn btn-outline">
+                    <i class="fas fa-box"></i> Download .PKG
+                </a>
+                <a href="https://noteskart.com/closeall.php" class="btn btn-outline">
+                    <i class="fas fa-globe"></i> Interactive Showcase
+                </a>
+            </div>
+        </section>
+
+        <div class="grid-3">
+            <div class="card">
+                <div class="card-icon" style="background: rgba(239, 68, 68, 0.15); color: #ef4444;"><i class="fas fa-bolt"></i></div>
+                <h3 style="margin-bottom: 10px;">1-Click Dock Execution</h3>
+                <p style="color: var(--text-muted);">Keep CloseAll in your Dock. One click quits all open apps immediately. Option + Click opens Preferences.</p>
+            </div>
+            <div class="card">
+                <div class="card-icon" style="background: rgba(6, 182, 212, 0.15); color: #06b6d4;"><i class="fas fa-bars-progress"></i></div>
+                <h3 style="margin-bottom: 10px;">Menu Bar Dashboard</h3>
+                <p style="color: var(--text-muted);">Live active app count badge with process icons, shield toggles, and Quit All / Reopen controls.</p>
+            </div>
+            <div class="card">
+                <div class="card-icon" style="background: rgba(16, 185, 129, 0.15); color: #10b981;"><i class="fas fa-shield-halved"></i></div>
+                <h3 style="margin-bottom: 10px;">Finder &amp; System Safe</h3>
+                <p style="color: var(--text-muted);">Strictly targets regular user applications. Finder, WindowManager, Dock, and background daemons are 100% protected.</p>
+            </div>
+            <div class="card">
+                <div class="card-icon" style="background: rgba(168, 85, 247, 0.15); color: #a855f7;"><i class="fas fa-rotate-left"></i></div>
+                <h3 style="margin-bottom: 10px;">1-Click Undo &amp; Reopen</h3>
+                <p style="color: var(--text-muted);">Accidental click? Reopen restores all applications closed in the previous session in a flash.</p>
+            </div>
+            <div class="card">
+                <div class="card-icon" style="background: rgba(245, 158, 11, 0.15); color: #f59e0b;"><i class="fas fa-lock"></i></div>
+                <h3 style="margin-bottom: 10px;">Granular Whitelisting</h3>
+                <p style="color: var(--text-muted);">Shield Spotify, Slack, or any IDE with one click so they are never closed during cleanup.</p>
+            </div>
+            <div class="card">
+                <div class="card-icon" style="background: rgba(236, 72, 153, 0.15); color: #ec4899;"><i class="fas fa-terminal"></i></div>
+                <h3 style="margin-bottom: 10px;">CLI &amp; Shortcuts</h3>
+                <p style="color: var(--text-muted);">Full <code>closeall</code> command-line executable. Works with Raycast, Alfred, and Automator shortcuts.</p>
+            </div>
+        </div>
+
+        <footer>
+            <p>CloseAll is 100% free and open source under the MIT License.</p>
+            <p style="margin-top: 6px;">Created by <a href="https://github.com/contactshiva" target="_blank">Shiva</a> &bull; Featured on <a href="https://noteskart.com/closeall.php" target="_blank">Noteskart Technology</a></p>
+        </footer>
+    </div>
+</body>
+</html>

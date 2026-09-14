@@ -8,13 +8,14 @@
 [![Swift](https://img.shields.io/badge/Swift-6.0-orange?logo=swift&style=for-the-badge)](https://developer.apple.com/swift/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](LICENSE)
 [![Free](https://img.shields.io/badge/Price-100%25%20Free%20%26%20Open%20Source-brightgreen?style=for-the-badge)](https://github.com/contactshiva/MacAppCloseAllOpenApp/releases)
+[![Official Website](https://img.shields.io/badge/Official%20Website-noteskart.com%2Fcloseall-indigo?style=for-the-badge&logo=safari)](https://noteskart.com/closeall.php)
 
 <p align="center">
   <b>Tired of right-clicking every open app in your macOS Dock to select "Quit"?</b><br>
   CloseAll gives you a native, blazing-fast single click to close all running applications at once.
 </p>
 
-[📥 Download .DMG](https://github.com/contactshiva/MacAppCloseAllOpenApp/releases/latest/download/CloseAll.dmg) • [📦 Download .PKG](https://github.com/contactshiva/MacAppCloseAllOpenApp/releases/latest/download/CloseAll.pkg) • [📖 Installation Guide](INSTALL.md) • [Report Issue](https://github.com/contactshiva/MacAppCloseAllOpenApp/issues)
+[🌐 Official Product Page](https://noteskart.com/closeall.php) • [📥 Download .DMG](https://github.com/contactshiva/MacAppCloseAllOpenApp/releases/latest/download/CloseAll.dmg) • [📦 Download .PKG](https://github.com/contactshiva/MacAppCloseAllOpenApp/releases/latest/download/CloseAll.pkg) • [📖 Installation Guide](INSTALL.md) • [Report Issue](https://github.com/contactshiva/MacAppCloseAllOpenApp/issues)
 
 ---
 
