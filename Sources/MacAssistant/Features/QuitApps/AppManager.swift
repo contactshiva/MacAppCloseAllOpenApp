@@ -1,5 +1,6 @@
 import AppKit
 import Combine
+import MacAssistantCore
 
 public struct AppItem: Identifiable, Hashable {
     public let id: pid_t
@@ -34,7 +35,7 @@ public final class AppManager: ObservableObject {
     @Published public private(set) var lastQuitCount: Int = 0
     @Published public private(set) var pendingSavePromptApps: [String] = []
 
-    private let kLastQuitAppsKey = "CloseAll_LastQuitApps"
+    private let kLastQuitAppsKey = SettingsManager.Keys.lastQuitApps
     private var cancellables = Set<AnyCancellable>()
     private let workspace = NSWorkspace.shared
     private let selfPID = ProcessInfo.processInfo.processIdentifier

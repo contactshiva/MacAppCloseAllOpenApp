@@ -1,5 +1,6 @@
 import SwiftUI
 import AppKit
+import MacAssistantCore
 
 public final class MenuBarViewModel: ObservableObject {
     @Published public var searchText: String = ""
@@ -54,12 +55,11 @@ public struct MenuBarView: View {
     // MARK: - Header
     private var headerView: some View {
         HStack {
-            Image(systemName: "xmark.circle.fill")
-                .font(.system(size: 17, weight: .bold))
-                .foregroundColor(Color(red: 1.0, green: 0.35, blue: 0.3))
-                .shadow(color: Color.red.opacity(0.3), radius: 4, x: 0, y: 1)
+            Image(systemName: "wand.and.stars")
+                .font(.system(size: 16, weight: .bold))
+                .foregroundColor(.accentColor)
 
-            Text("CloseAll")
+            Text("Mac Assistant")
                 .font(.system(size: 14, weight: .semibold, design: .rounded))
 
             Spacer()
@@ -310,24 +310,34 @@ public struct MenuBarView: View {
     private var footerView: some View {
         HStack {
             Button(action: {
-                AppDelegate.shared?.openSettingsWindow()
+                AppDelegate.shared?.openMainWindow()
             }) {
                 HStack(spacing: 5) {
-                    Image(systemName: "gearshape")
+                    Image(systemName: "macwindow")
                         .font(.system(size: 11))
-                    Text("Preferences...")
+                    Text("Open Mac Assistant")
                         .font(.system(size: 11))
                 }
                 .foregroundColor(.secondary)
             }
             .buttonStyle(PlainButtonStyle())
 
+            Button(action: {
+                AppDelegate.shared?.openMainWindow(section: .settings)
+            }) {
+                Image(systemName: "gearshape")
+                    .font(.system(size: 11))
+                    .foregroundColor(.secondary)
+            }
+            .buttonStyle(PlainButtonStyle())
+            .help("Settings")
+
             Spacer()
 
             Button(action: {
                 NSApp.terminate(nil)
             }) {
-                Text("Quit CloseAll")
+                Text("Quit Mac Assistant")
                     .font(.system(size: 11))
                     .foregroundColor(.secondary)
             }

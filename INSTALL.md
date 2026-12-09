@@ -1,128 +1,72 @@
-# 📥 CloseAll Installation & Setup Guide
+# 📥 Mac Assistant Installation & Setup Guide
 
-This guide covers all methods to install, configure, and troubleshoot **CloseAll** on macOS.
-
----
-
-## ⚡️ Quick Install Options
-
-### Option 1: Apple Disk Image (.dmg) — *Recommended for Most Users*
-1. Download **[`CloseAll.dmg`](https://github.com/contactshiva/MacAppCloseAllOpenApp/releases/latest/download/CloseAll.dmg)** from GitHub Releases.
-2. Double-click `CloseAll.dmg` to open it.
-3. Drag **CloseAll.app** into the **Applications** folder shortcut.
-4. *(Optional & Recommended)* Drag `CloseAll.app` from `/Applications` into your **macOS Dock**.
+Mac Assistant is the new name of **CloseAll**. Until Mac Assistant 2.0 is released, the latest published
+download is CloseAll v1.0.0 — see the [Releases page](https://github.com/contactshiva/MacAppCloseAllOpenApp/releases).
 
 ---
 
-### Option 2: macOS Installer Package (.pkg) — *Best for Managed Macs*
-1. Download **[`CloseAll.pkg`](https://github.com/contactshiva/MacAppCloseAllOpenApp/releases/latest/download/CloseAll.pkg)**.
-2. Double-click `CloseAll.pkg` and follow the on-screen installer prompts.
-3. CloseAll will be cleanly installed to `/Applications/CloseAll.app`.
+## Option 1: Disk image (.dmg) — after the 2.0 release
+1. Download **`MacAssistant.dmg`** from [GitHub Releases](https://github.com/contactshiva/MacAppCloseAllOpenApp/releases).
+2. Open it and drag **Mac Assistant.app** into **Applications**.
 
----
+## Option 2: Installer package (.pkg) — after the 2.0 release
+Download **`MacAssistant.pkg`** and follow the installer. The app goes to `/Applications/Mac Assistant.app`.
 
-### Option 3: Portable ZIP Archive
-1. Download **[`CloseAll-v1.0.0.zip`](https://github.com/contactshiva/MacAppCloseAllOpenApp/releases/latest/download/CloseAll-v1.0.0.zip)**.
-2. Unzip the file and move `CloseAll.app` to your `/Applications` directory.
-
----
-
-### Option 4: Homebrew Cask (Terminal Power Users)
-Install via Homebrew:
+## Option 3: Homebrew cask — after the 2.0 release
 ```bash
 brew tap contactshiva/tap https://github.com/contactshiva/MacAppCloseAllOpenApp
-brew install --cask closeall
+brew install --cask mac-assistant
 ```
 
----
-
-### Option 5: Compile From Source
-CloseAll has zero third-party dependencies and uses pure Swift 6 and SwiftUI:
+## Option 4: Build from source (available now)
+Requires macOS 13+ and Xcode 15+ (or the Swift toolchain). No third-party dependencies.
 ```bash
-# Clone the repository
 git clone https://github.com/contactshiva/MacAppCloseAllOpenApp.git
 cd MacAppCloseAllOpenApp
-
-# Compile the native Apple Silicon binary
-./scripts/build.sh
-
-# Install to /Applications and create CLI symlink
-./scripts/install.sh
+swift test               # optional: run the unit tests
+./scripts/build.sh       # builds "Mac Assistant.app"
+./scripts/install.sh     # installs to /Applications and creates the CLI shortcuts
 ```
 
 ---
 
-## 🚀 Setting Up 1-Click Dock Action
+## 🔄 Upgrading from CloseAll
+- On first launch Mac Assistant imports your CloseAll settings: protected apps, sound/HUD options,
+  force-quit escalation and the "Reopen" list.
+- **One behaviour changes:** clicking the Dock icon now opens the main window instead of quitting every app.
+  To get the old behaviour back, turn on **Settings → General → Classic CloseAll mode**.
+- You can delete `/Applications/CloseAll.app` afterwards. The `closeall` command keeps working as an alias.
 
-The fastest way to use CloseAll is directly from your macOS Dock:
+## 🔐 Full Disk Access (recommended)
+Some measurements (Trash, Mail attachments, browser data) need Full Disk Access.
+The Dashboard shows a banner with an **Open Settings** button; turn on Mac Assistant in
+**System Settings → Privacy & Security → Full Disk Access**, then reopen the app.
 
-1. Open **Finder** and navigate to **Applications** (`/Applications`).
-2. Locate **CloseAll.app** and drag its icon into your **macOS Dock**.
-3. **Single click the Dock icon**:
-   - All open applications immediately quit.
-   - A floating visual HUD confirms the count of closed apps.
-   - A subtle confirmation chime plays.
-4. **Hold `Option` while clicking**:
-   - Opens the Preferences & Whitelist management window.
+## 🛡️ Gatekeeper first-launch notice
+Mac Assistant isn't notarized yet, so macOS may block the first launch.
+- Right-click **Mac Assistant.app** in Finder → **Open** → **Open** (only once), or
+- run:
+  ```bash
+  xattr -cr "/Applications/Mac Assistant.app"
+  ```
 
----
-
-## 🛡️ macOS Gatekeeper & Security Notice
-
-Because CloseAll is distributed as a free, open-source application without an Apple Developer subscription ($99/year), macOS Gatekeeper displays a security notice the first time you open it:
-
-> *"CloseAll.app cannot be opened because it is from an unidentified developer."*
-
-### How to Open It (Choose One):
-
-#### Method A: Right-Click (No Terminal Required)
-1. Open **Finder** and go to **Applications**.
-2. **Right-click** (or Control-click) `CloseAll.app` and select **Open**.
-3. Click **Open** in the dialog window.
-4. macOS will remember your choice, and you will never see this prompt again.
-
-#### Method B: One-Line Terminal Command
-Run this in Terminal:
+## 💻 Command line
 ```bash
-xattr -cr /Applications/CloseAll.app
+macassistant              # Open the main window
+macassistant --menubar    # Start quietly in the menu bar only
+macassistant --quit-now   # Quit all open applications and exit
+macassistant -q --force   # Force quit all (unsaved work is lost)
+macassistant --undo       # Reopen the apps closed last time
+macassistant --settings   # Open Settings
+macassistant --version    # Print the version
+macassistant --help       # Show help
 ```
 
----
-
-## 💻 Command Line Interface (CLI)
-
-CloseAll includes a lightweight CLI tool (`closeall`) that you can trigger from Terminal, Alfred, Raycast, or macOS Shortcuts:
-
+## 🗑️ Uninstall
 ```bash
-# Immediately quit all open applications
-closeall --quit-now
-
-# Force quit all open applications immediately (SIGKILL)
-closeall --force
-
-# Undo / Reopen recently closed applications
-closeall --undo
-
-# Open settings and whitelist manager
-closeall --settings
-
-# Show usage help
-closeall --help
-```
-
----
-
-## 🗑️ Uninstallation
-
-CloseAll leaves virtually no footprint on your system:
-
-```bash
-# 1. Remove application
-rm -rf /Applications/CloseAll.app
-
-# 2. Remove CLI symlink (if created)
-rm -f /usr/local/bin/closeall ~/.local/bin/closeall
-
-# 3. Remove preferences (optional)
-defaults delete com.onkesh.CloseAll
+rm -rf "/Applications/Mac Assistant.app"
+rm -f /usr/local/bin/macassistant /usr/local/bin/closeall ~/.local/bin/macassistant ~/.local/bin/closeall
+defaults delete com.onkesh.MacAssistant        # preferences (optional)
+rm -rf ~/Library/Logs/MacAssistant             # activity log (optional)
+defaults delete com.onkesh.CloseAll            # old CloseAll preferences, if any (optional)
 ```

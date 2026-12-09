@@ -1,6 +1,6 @@
 ---
 name: Feature request
-about: Suggest an idea or enhancement for CloseAll
+about: Suggest an idea or enhancement for Mac Assistant
 title: '[FEATURE] '
 labels: enhancement
 assignees: ''

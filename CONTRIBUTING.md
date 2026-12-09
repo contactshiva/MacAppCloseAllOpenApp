@@ -1,23 +1,26 @@
-# Contributing to CloseAll
+# Contributing to Mac Assistant
 
-Thank you for your interest in contributing to **CloseAll**! We welcome bug reports, feature suggestions, and code contributions to make macOS application management faster and safer.
+Thank you for your interest in contributing to **Mac Assistant** (formerly CloseAll)! We welcome bug reports, feature suggestions, and code contributions that help keep Macs fast, tidy and safe.
 
 ---
 
 ## 🛠️ Development Setup
 
-CloseAll is built with pure **Swift 6** and **SwiftUI** with zero external dependencies:
+Mac Assistant is a Swift package built with **Swift** and **SwiftUI** with zero external dependencies:
 
 ```bash
 # Clone repository
 git clone https://github.com/contactshiva/MacAppCloseAllOpenApp.git
 cd MacAppCloseAllOpenApp
 
-# Build native binary
+# Run the unit tests
+swift test
+
+# Build the app bundle
 ./scripts/build.sh
 
-# Run locally
-./build/CloseAll.app/Contents/MacOS/CloseAll
+# Run locally (opens the main window)
+open "Mac Assistant.app"
 ```
 
 ---
@@ -35,7 +38,7 @@ When submitting a bug report, include:
 
 ## 💡 Suggesting Features
 
-We welcome ideas for improving CloseAll!
+We welcome ideas for improving Mac Assistant! Any new cleanup category must delete only through `PathGuard` / `TrashService` and needs unit tests.
 Please provide:
 - A clear description of the problem the feature solves.
 - Any suggested keyboard shortcuts or UI considerations.

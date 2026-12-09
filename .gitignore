@@ -2,6 +2,9 @@
 build/
 dist/
 CloseAll.app/
+Mac Assistant.app/
+.build/
+.swiftpm/
 main
 
 # Environment & Sensitive Credentials

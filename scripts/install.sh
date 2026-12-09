@@ -1,13 +1,15 @@
 #!/usr/bin/env bash
-set -e
+set -euo pipefail
 
 DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )/.." && pwd )"
 cd "$DIR"
 
-echo "=== Installing CloseAll to Applications ==="
+APP_NAME="Mac Assistant"
+EXECUTABLE="MacAssistant"
 
-# Build first if not already built
-if [ ! -d "CloseAll.app" ]; then
+echo "=== Installing $APP_NAME to Applications ==="
+
+if [ ! -d "$APP_NAME.app" ]; then
     ./scripts/build.sh
 fi
 
@@ -17,23 +19,26 @@ if [ ! -w "$TARGET_DIR" ]; then
     mkdir -p "$TARGET_DIR"
 fi
 
-rm -rf "$TARGET_DIR/CloseAll.app"
-cp -R "CloseAll.app" "$TARGET_DIR/CloseAll.app"
+rm -rf "$TARGET_DIR/$APP_NAME.app"
+cp -R "$APP_NAME.app" "$TARGET_DIR/$APP_NAME.app"
+echo "Installed successfully to: $TARGET_DIR/$APP_NAME.app"
 
-echo "Installed successfully to: $TARGET_DIR/CloseAll.app"
-
-# Optional symlink for CLI usage
-CLI_DIR="/usr/local/bin"
-if [ -w "$CLI_DIR" ]; then
-    ln -sf "$TARGET_DIR/CloseAll.app/Contents/MacOS/CloseAll" "$CLI_DIR/closeall"
-    echo "Created CLI shortcut: $CLI_DIR/closeall"
-elif [ -d "$HOME/.local/bin" ]; then
-    ln -sf "$TARGET_DIR/CloseAll.app/Contents/MacOS/CloseAll" "$HOME/.local/bin/closeall"
-    echo "Created CLI shortcut: $HOME/.local/bin/closeall"
+if [ -d "$TARGET_DIR/CloseAll.app" ]; then
+    echo "Note: the old CloseAll.app is still in $TARGET_DIR. Your settings were imported; you can delete it."
 fi
+
+# CLI shortcuts: macassistant (new) and closeall (kept as an alias)
+BIN="$TARGET_DIR/$APP_NAME.app/Contents/MacOS/$EXECUTABLE"
+for CLI_DIR in /usr/local/bin "$HOME/.local/bin"; do
+    if [ -d "$CLI_DIR" ] && [ -w "$CLI_DIR" ]; then
+        ln -sf "$BIN" "$CLI_DIR/macassistant"
+        ln -sf "$BIN" "$CLI_DIR/closeall"
+        echo "Created CLI shortcuts: $CLI_DIR/macassistant and $CLI_DIR/closeall"
+        break
+    fi
+done
 
 echo ""
 echo "You can now:"
-echo "1. Drag $TARGET_DIR/CloseAll.app to your macOS Dock for 1-Click Quit All from the Dock!"
-echo "2. Open $TARGET_DIR/CloseAll.app to run it in your top Menu Bar."
-echo "3. Run 'closeall --quit-now' or 'closeall --undo' from your terminal."
+echo "1. Open $TARGET_DIR/$APP_NAME.app — it lives in your menu bar and opens its main window from the Dock."
+echo "2. Run 'macassistant --quit-now' or 'macassistant --undo' from your terminal."

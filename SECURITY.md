@@ -2,7 +2,7 @@
 
 ## Supported Versions
 
-Only the latest release of CloseAll receives active security updates and patches.
+Only the latest release of Mac Assistant (formerly CloseAll) receives active security updates and patches.
 
 | Version | Supported          |
 | ------- | ------------------ |
@@ -13,9 +13,9 @@ Only the latest release of CloseAll receives active security updates and patches
 
 ## Reporting a Vulnerability
 
-CloseAll is designed to terminate user-space applications safely without accessing sensitive files or network endpoints.
+Mac Assistant quits user-space applications and cleans up files. Every delete goes through an allow-list (`PathGuard`) that refuses system locations, files are moved to the Trash by default, and every change is logged to `~/Library/Logs/MacAssistant/operations.log`. The app makes no network requests.
 
-If you discover a security vulnerability (such as unintended process termination or privilege escalation issues):
+If you discover a security vulnerability (such as unintended process termination, deleting files outside the allowed cleanup locations, or privilege escalation issues):
 
 1. Please **do not** open a public issue.
 2. Email details of the vulnerability privately to: **contactshiva@users.noreply.github.com** or open a private GitHub security advisory.

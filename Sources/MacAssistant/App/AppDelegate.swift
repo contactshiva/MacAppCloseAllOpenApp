@@ -1,0 +1,204 @@
+import AppKit
+import SwiftUI
+import MacAssistantCore
+
+@main
+final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
+    static private(set) var shared: AppDelegate?
+
+    static func main() {
+        let args = CommandLine.arguments
+        // Answer pure-CLI flags before touching AppKit so they work from any terminal.
+        if args.contains("--help") || args.contains("-h") {
+            printUsage()
+            exit(0)
+        }
+        if args.contains("--version") || args.contains("-v") {
+            print("Mac Assistant \(AppInfo.version)")
+            exit(0)
+        }
+
+        let app = NSApplication.shared
+        let delegate = AppDelegate()
+        app.delegate = delegate
+        app.run()
+    }
+
+    private var statusItem: NSStatusItem?
+    private var popover: NSPopover?
+    private var mainWindow: NSWindow?
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        AppDelegate.shared = self
+
+        let args = CommandLine.arguments
+
+        if args.contains("--quit-now") || args.contains("-q") {
+            let force = args.contains("--force") || args.contains("-f")
+            AppManager.shared.quitAll(force: force) { count, pending in
+                print("Mac Assistant: Successfully closed \(count) application(s).")
+                if !pending.isEmpty {
+                    print("Mac Assistant: \(pending.count) app(s) waiting for unsaved document confirmation: \(pending.joined(separator: ", "))")
+                }
+                exit(0)
+            }
+            return
+        }
+
+        if args.contains("--undo") || args.contains("-u") {
+            AppManager.shared.undoLastQuit { count in
+                print("Mac Assistant: Reopened \(count) application(s).")
+                exit(0)
+            }
+            return
+        }
+
+        setupStatusBar()
+
+        if args.contains("--settings") || args.contains("-s") {
+            openMainWindow(section: .settings)
+            return
+        }
+
+        // --menubar / --daemon: start quietly in the menu bar (e.g. as a login item).
+        if args.contains("--menubar") || args.contains("--daemon") {
+            return
+        }
+
+        handleDockOrExternalTrigger()
+    }
+
+    // MARK: - Dock & External Reopen Handling
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        handleDockOrExternalTrigger()
+        return false
+    }
+
+    /// Dock click / Spotlight launch. Opens the main window, unless the user opted into
+    /// classic CloseAll behaviour (instant Quit All). Holding Option always opens the window.
+    public func handleDockOrExternalTrigger() {
+        let isOptionKeyPressed = NSEvent.modifierFlags.contains(.option)
+        guard SettingsManager.shared.dockActionInstantQuit, !isOptionKeyPressed else {
+            openMainWindow()
+            return
+        }
+
+        AppManager.shared.refreshApps()
+        if AppManager.shared.closableRegularApps.isEmpty {
+            HUDController.shared.show(message: "All applications already closed!", icon: "checkmark.circle.fill")
+        } else {
+            AppManager.shared.quitAll(force: false)
+        }
+    }
+
+    // MARK: - Menu Bar
+    private func setupStatusBar() {
+        guard statusItem == nil else { return }
+
+        statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+
+        if let button = statusItem?.button {
+            let config = NSImage.SymbolConfiguration(pointSize: 14, weight: .medium)
+            if let symbol = NSImage(systemSymbolName: "wand.and.stars", accessibilityDescription: "Mac Assistant")?.withSymbolConfiguration(config) {
+                symbol.isTemplate = true
+                button.image = symbol
+            } else {
+                button.title = "MA"
+            }
+            button.target = self
+            button.action = #selector(statusItemClicked(_:))
+            button.sendAction(on: [.leftMouseUp, .rightMouseUp])
+            button.toolTip = "Mac Assistant"
+        }
+
+        let popover = NSPopover()
+        popover.contentSize = NSSize(width: 340, height: 490)
+        popover.behavior = .transient
+        popover.contentViewController = NSHostingController(rootView: MenuBarView())
+        self.popover = popover
+    }
+
+    @objc private func statusItemClicked(_ sender: NSStatusBarButton) {
+        guard let currentEvent = NSApp.currentEvent else { return }
+
+        let isRightClick = currentEvent.type == .rightMouseUp
+        let isOptionClick = currentEvent.modifierFlags.contains(.option)
+
+        if SettingsManager.shared.singleClickMenuBarQuits && !isRightClick && !isOptionClick {
+            AppManager.shared.quitAll()
+        } else {
+            togglePopover(sender)
+        }
+    }
+
+    public func togglePopover(_ sender: AnyObject?) {
+        guard let button = statusItem?.button, let popover = popover else { return }
+
+        if popover.isShown {
+            popover.performClose(sender)
+        } else {
+            AppManager.shared.refreshApps()
+            popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
+            popover.contentViewController?.view.window?.makeKey()
+        }
+    }
+
+    // MARK: - Main Window
+    func openMainWindow(section: AppSection? = nil) {
+        popover?.performClose(nil)
+        if let section = section {
+            NavigationModel.shared.selection = section
+        }
+
+        if mainWindow == nil {
+            let window = NSWindow(
+                contentRect: NSRect(x: 0, y: 0, width: 1000, height: 660),
+                styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
+                backing: .buffered,
+                defer: false
+            )
+            window.title = "Mac Assistant"
+            window.isReleasedWhenClosed = false
+            window.delegate = self
+            window.contentView = NSHostingView(rootView: MainWindowView())
+            window.setFrameAutosaveName("MacAssistantMainWindow")
+            if !window.setFrameUsingName("MacAssistantMainWindow") {
+                window.center()
+            }
+            mainWindow = window
+        }
+
+        // Show a Dock icon + app menu while the window is open; go back to menu-bar-only when closed.
+        NSApp.setActivationPolicy(.regular)
+        mainWindow?.makeKeyAndOrderFront(nil)
+        NSApp.activate(ignoringOtherApps: true)
+    }
+
+    /// Kept for callers of the old API.
+    public func openSettingsWindow() {
+        openMainWindow(section: .settings)
+    }
+
+    func windowWillClose(_ notification: Notification) {
+        guard (notification.object as? NSWindow) === mainWindow else { return }
+        NSApp.setActivationPolicy(.accessory)
+    }
+
+    private static func printUsage() {
+        print("""
+        Mac Assistant (formerly CloseAll) - Mac care from your menu bar
+
+        Usage:
+          macassistant                  Launch the app (opens the main window)
+          macassistant --menubar        Launch quietly in the menu bar only
+          macassistant --quit-now, -q   Immediately quit all open applications and exit
+          macassistant --force, -f      With --quit-now: force quit (unsaved work is lost)
+          macassistant --undo, -u       Re-launch the applications closed last time
+          macassistant --settings, -s   Open Settings
+          macassistant --version, -v    Print the version
+          macassistant --help, -h       Show this help message
+
+        The 'closeall' command is kept as an alias.
+        """)
+    }
+}
