@@ -9,6 +9,8 @@ struct CleanupModuleView<Header: View>: View {
     let title: String
     let subtitle: String
     let symbol: String
+    /// Hide categories that found nothing and have nothing to say (e.g. browsers that aren't installed).
+    var hideEmpty = false
     @ViewBuilder var extraHeader: () -> Header
 
     @State private var confirmClean = false
@@ -133,7 +135,7 @@ struct CleanupModuleView<Header: View>: View {
     private var list: some View {
         List {
             Section {
-                ForEach(store.categories) { category in
+                ForEach(store.categories.filter { !hideEmpty || !$0.items.isEmpty || $0.note != nil }) { category in
                     categoryRow(category)
                     if expanded.contains(category.id) {
                         ForEach(category.items) { item in

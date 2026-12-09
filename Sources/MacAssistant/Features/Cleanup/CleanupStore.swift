@@ -8,6 +8,7 @@ final class CleanupStore: ObservableObject {
 
     static let systemJunk = CleanupStore(rules: { SystemJunkRules.all })
     static let developer = CleanupStore(rules: { DeveloperRules.all })
+    static let privacy = CleanupStore(rules: { PrivacyRules.all })
 
     @Published private(set) var phase: Phase = .idle
     @Published private(set) var categories: [CleanupCategory] = []

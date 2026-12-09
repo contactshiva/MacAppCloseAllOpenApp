@@ -1,8 +1,10 @@
 import AppKit
 import SwiftUI
 import MacAssistantCore
+import Combine
 
 @main
+@MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     static private(set) var shared: AppDelegate?
 
@@ -27,6 +29,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private var statusItem: NSStatusItem?
     private var popover: NSPopover?
     private var mainWindow: NSWindow?
+    private var statsCancellables = Set<AnyCancellable>()
+    private var statsRunning = false
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         AppDelegate.shared = self
@@ -117,11 +121,45 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             button.toolTip = "Mac Assistant"
         }
 
+        // Optional live CPU / memory next to the icon.
+        SettingsManager.shared.$menuBarStats
+            .removeDuplicates()
+            .sink { [weak self] enabled in self?.setMenuBarStats(enabled) }
+            .store(in: &statsCancellables)
+        LiveStatsModel.shared.$snapshot
+            .sink { [weak self] snapshot in self?.updateStatusTitle(snapshot) }
+            .store(in: &statsCancellables)
+
         let popover = NSPopover()
-        popover.contentSize = NSSize(width: 340, height: 490)
+        popover.contentSize = NSSize(width: 340, height: 560)
         popover.behavior = .transient
         popover.contentViewController = NSHostingController(rootView: MenuBarView())
         self.popover = popover
+    }
+
+    private func setMenuBarStats(_ enabled: Bool) {
+        if enabled && !statsRunning {
+            LiveStatsModel.shared.start()
+            statsRunning = true
+        } else if !enabled && statsRunning {
+            LiveStatsModel.shared.stop()
+            statsRunning = false
+        }
+        updateStatusTitle(LiveStatsModel.shared.snapshot)
+    }
+
+    private func updateStatusTitle(_ snapshot: LiveStats.Snapshot?) {
+        guard let button = statusItem?.button else { return }
+        guard SettingsManager.shared.menuBarStats, let snapshot = snapshot else {
+            button.title = ""
+            button.imagePosition = .imageOnly
+            return
+        }
+        let mem = snapshot.memory.map { String(format: "%.0f%%", $0.usedFraction * 100) } ?? "—"
+        button.title = String(format: " %.0f%% · %@", snapshot.cpuPercent, mem)
+        button.font = NSFont.monospacedDigitSystemFont(ofSize: 11, weight: .regular)
+        button.imagePosition = .imageLeading
+        button.toolTip = "Mac Assistant — CPU \(String(format: "%.0f%%", snapshot.cpuPercent)), memory \(mem) used"
     }
 
     @objc private func statusItemClicked(_ sender: NSStatusBarButton) {

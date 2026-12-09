@@ -37,6 +37,10 @@ public struct MenuBarView: View {
                     .padding(.bottom, 8)
             }
 
+            MenuBarStatsStrip()
+                .padding(.horizontal, 14)
+                .padding(.bottom, 8)
+
             // Running Apps List Section
             runningAppsSection
 
@@ -48,7 +52,7 @@ public struct MenuBarView: View {
                 .padding(.horizontal, 14)
                 .padding(.vertical, 10)
         }
-        .frame(width: 340, height: 490)
+        .frame(width: 340, height: 560)
         .background(VisualEffectView(material: .popover, blendingMode: .behindWindow))
     }
 
@@ -362,5 +366,71 @@ struct VisualEffectView: NSViewRepresentable {
     func updateNSView(_ nsView: NSVisualEffectView, context: Context) {
         nsView.material = material
         nsView.blendingMode = blendingMode
+    }
+}
+
+
+/// Live stats and quick actions shown in the menu bar popover.
+struct MenuBarStatsStrip: View {
+    @ObservedObject private var live = LiveStatsModel.shared
+    @ObservedObject private var keepAwake = KeepAwake.shared
+    @ObservedObject private var maintenance = MaintenanceStore.shared
+
+    var body: some View {
+        VStack(spacing: 8) {
+            HStack(spacing: 10) {
+                stat("cpu", String(format: "%.0f%%", live.snapshot?.cpuPercent ?? 0))
+                stat("memorychip", live.snapshot?.memory.map { String(format: "%.0f%%", $0.usedFraction * 100) } ?? "—")
+                stat("internaldrive", SystemInfo.volumeSpace().map { ByteFormat.string($0.available) } ?? "—")
+                stat("arrow.down", LiveStats.formatRate(live.snapshot?.downloadBytesPerSecond ?? 0))
+                if let battery = live.battery {
+                    stat(battery.isCharging ? "battery.100.bolt" : "battery.75", "\(battery.chargePercent)%")
+                }
+                Spacer(minLength: 0)
+            }
+            HStack(spacing: 6) {
+                if keepAwake.isActive {
+                    quickButton("cup.and.saucer.fill", "Awake", active: true) { keepAwake.stop() }
+                        .help("Keep Awake is on — click to turn off")
+                } else {
+                    quickButton("cup.and.saucer", "Awake 1h") { keepAwake.start(duration: 3600) }
+                        .help("Keep your Mac awake for an hour")
+                }
+                quickButton("network", maintenance.running.contains("flushDNS") ? "…" : "DNS") {
+                    Task { await maintenance.run(id: "flushDNS") }
+                }
+                .help("Flush DNS cache (asks for your password)")
+                quickButton("sparkle.magnifyingglass", "Scan") {
+                    AppDelegate.shared?.openMainWindow(section: .dashboard)
+                }
+                .help("Open the Dashboard to run Smart Scan")
+                quickButton("gauge.with.dots.needle.67percent", "Stats") {
+                    AppDelegate.shared?.openMainWindow(section: .performance)
+                }
+                .help("Open Performance")
+            }
+        }
+        .onAppear { live.start() }
+        .onDisappear { live.stop() }
+    }
+
+    private func stat(_ symbol: String, _ value: String) -> some View {
+        HStack(spacing: 3) {
+            Image(systemName: symbol).font(.system(size: 9)).foregroundColor(.secondary)
+            Text(value).font(.system(size: 10, weight: .medium, design: .monospaced)).lineLimit(1)
+        }
+    }
+
+    private func quickButton(_ symbol: String, _ title: String, active: Bool = false, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 4) {
+                Image(systemName: symbol).font(.system(size: 10))
+                Text(title).font(.system(size: 10, weight: .medium))
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 5)
+            .background(RoundedRectangle(cornerRadius: 6).fill(active ? Color.orange.opacity(0.2) : Color.secondary.opacity(0.12)))
+        }
+        .buttonStyle(.plain)
     }
 }

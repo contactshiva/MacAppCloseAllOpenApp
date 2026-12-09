@@ -55,6 +55,7 @@ public struct CleanupItem: Identifiable, Hashable, Sendable {
 public enum CleanupGroup: String, CaseIterable, Sendable {
     case systemJunk
     case developer
+    case privacy
 }
 
 public struct CleanupCategory: Identifiable, Sendable {

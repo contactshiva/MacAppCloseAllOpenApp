@@ -59,6 +59,7 @@ public struct SettingsView: View {
                     .help("When on, opening Mac Assistant from the Dock or Spotlight quits all apps instead of showing the main window")
                 Toggle("Single left-click on menu bar icon quits all apps", isOn: $settings.singleClickMenuBarQuits)
                     .help("Right-click still opens the menu")
+                Toggle("Show CPU and memory in the menu bar", isOn: $settings.menuBarStats)
                 Toggle("Global shortcut \(HotKeyManager.displayString) quits all apps", isOn: $settings.quitAllHotKeyEnabled)
                     .help("Works from any app while Mac Assistant is running")
             }

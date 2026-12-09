@@ -8,6 +8,7 @@ final class DashboardModel: ObservableObject {
     @Published var uptime: TimeInterval = 0
     @Published var hasFullDiskAccess = false
     @Published var trashSize: Int64?
+    @Published var battery: BatteryInfo?
 
     private var timer: Timer?
 
@@ -40,6 +41,7 @@ final class DashboardModel: ObservableObject {
         disk = SystemInfo.volumeSpace()
         memory = SystemInfo.memory()
         uptime = SystemInfo.uptime()
+        battery = BatteryInfo.current()
     }
 }
 
@@ -50,6 +52,7 @@ struct DashboardView: View {
     @ObservedObject private var junk = CleanupStore.systemJunk
     @ObservedObject private var developer = CleanupStore.developer
     @ObservedObject private var startup = StartupStore.shared
+    @ObservedObject private var security = SecurityStore.shared
     @State private var smartScanRunning = false
 
     private let columns = [GridItem(.adaptive(minimum: 240), spacing: 16)]
@@ -71,6 +74,14 @@ struct DashboardView: View {
                     appsCard
                     trashCard
                     uptimeCard
+                    if let battery = model.battery {
+                        StatCard(title: "Battery", symbol: battery.isCharging ? "battery.100.bolt" : "battery.75",
+                                 tint: battery.condition == "Normal" ? .green : .orange) {
+                            Text("\(battery.chargePercent)%").font(.title2.bold())
+                            Text("Health \(battery.healthPercent.map { "\($0)%" } ?? "—") · \(battery.cycleCount) cycles · \(battery.condition)")
+                                .font(.caption).foregroundColor(.secondary)
+                        }
+                    }
                 }
             }
             .padding(24)
@@ -107,7 +118,7 @@ struct DashboardView: View {
                     .foregroundColor(.accentColor)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Smart Scan").font(.title2.bold())
-                    Text("Checks junk files, developer caches and startup items in one go. Nothing is removed until you review it.")
+                    Text("Checks junk, developer caches, startup items and security settings in one go. Nothing is removed until you review it.")
                         .font(.callout).foregroundColor(.secondary)
                 }
                 Spacer()
@@ -134,6 +145,11 @@ struct DashboardView: View {
                     resultTile("Startup Items", symbol: "power", value: "\(startup.items.filter { $0.scope == .userAgent }.count) agents",
                                caption: startup.orphanCount > 0 ? "\(startup.orphanCount) left by deleted apps" : "nothing broken found",
                                section: .startup, warn: startup.orphanCount > 0)
+                    if !security.checks.isEmpty {
+                        resultTile("Security", symbol: "lock.shield", value: security.issueCount == 0 ? "All on" : "\(security.issueCount) to review",
+                                   caption: security.issueCount == 0 ? "built-in protections are on" : "protections that are off",
+                                   section: .security, warn: security.issueCount > 0)
+                    }
                 }
             }
         }
@@ -167,7 +183,8 @@ struct DashboardView: View {
         async let a: Void = junk.scan()
         async let b: Void = developer.scan()
         async let c: Void = startup.load()
-        _ = await (a, b, c)
+        async let d: Void = security.load()
+        _ = await (a, b, c, d)
         model.refresh()
         smartScanRunning = false
     }

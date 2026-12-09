@@ -129,6 +129,10 @@ struct MainWindowView: View {
         case .spaceLens: SpaceLensView()
         case .uninstaller: UninstallerView()
         case .startup: StartupItemsView()
+        case .performance: PerformanceView()
+        case .maintenance: MaintenanceView()
+        case .privacy: PrivacyView()
+        case .security: SecurityView()
         case .settings: SettingsView()
         default: ComingSoonView(section: section)
         }

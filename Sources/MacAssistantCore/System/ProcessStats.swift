@@ -13,6 +13,50 @@ public final class ProcessStats {
 
     private struct Sample { let cpuNanos: UInt64; let footprint: UInt64; let path: String }
 
+    /// One process in the Performance screen's "top processes" list.
+    public struct ProcessRow: Identifiable, Equatable, Sendable {
+        public var id: pid_t { pid }
+        public let pid: pid_t
+        public let name: String
+        public let path: String
+        public let memory: UInt64
+        public let cpu: Double
+    }
+
+    private var previousForTop: [pid_t: UInt64] = [:]
+    private var previousTopTime: UInt64 = 0
+
+    /// Your own processes (others can't be read without admin), with CPU measured since the previous call.
+    public func topProcesses() -> [ProcessRow] {
+        let now = mach_absolute_time()
+        let samples = Self.allProcesses(timebase: timebase)
+        let elapsed = previousTopTime == 0 ? 0 : Double(now - previousTopTime) * Double(timebase.numer) / Double(timebase.denom)
+        var rows: [ProcessRow] = []
+        var current: [pid_t: UInt64] = [:]
+        for (pid, sample) in samples {
+            current[pid] = sample.cpuNanos
+            var cpu = 0.0
+            if elapsed > 0, let before = previousForTop[pid], sample.cpuNanos >= before {
+                cpu = Double(sample.cpuNanos - before) / elapsed * 100
+            }
+            rows.append(ProcessRow(pid: pid, name: Self.displayName(pid: pid, path: sample.path), path: sample.path,
+                                   memory: sample.footprint, cpu: cpu))
+        }
+        previousForTop = current
+        previousTopTime = now
+        return rows
+    }
+
+    /// The enclosing .app name for app processes and helpers, else the executable name.
+    static func displayName(pid: pid_t, path: String) -> String {
+        let executable = (path as NSString).lastPathComponent
+        if let range = path.range(of: ".app/") {
+            let app = (String(path[..<range.lowerBound]) as NSString).lastPathComponent
+            return app == executable ? app : "\(executable)"
+        }
+        return executable
+    }
+
     private var previous: [pid_t: UInt64] = [:]
     private var previousTime: UInt64 = 0
     private let timebase: mach_timebase_info_data_t = {

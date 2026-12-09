@@ -20,6 +20,7 @@ public final class SettingsManager: ObservableObject {
         public static let staleProjectDays = "MacAssistant_StaleProjectDays"
         public static let deleteCachesPermanently = "MacAssistant_DeleteCachesPermanently"
         public static let quitAllHotKeyEnabled = "MacAssistant_QuitAllHotKeyEnabled"
+        public static let menuBarStats = "MacAssistant_MenuBarStats"
     }
 
     // Default Whitelist: Only protect macOS desktop shell (Finder) by default so desktop icons don't glitch.
@@ -77,6 +78,11 @@ public final class SettingsManager: ObservableObject {
         didSet { defaults.set(quitAllHotKeyEnabled, forKey: Keys.quitAllHotKeyEnabled) }
     }
 
+    /// Show live CPU / memory next to the menu bar icon.
+    @Published public var menuBarStats: Bool {
+        didSet { defaults.set(menuBarStats, forKey: Keys.menuBarStats) }
+    }
+
     private convenience init() {
         let defaults = UserDefaults.standard
         if let legacy = UserDefaults(suiteName: SettingsMigration.legacyDomain) {
@@ -105,6 +111,7 @@ public final class SettingsManager: ObservableObject {
         self.staleProjectDays = defaults.object(forKey: Keys.staleProjectDays) as? Int ?? 30
         self.deleteCachesPermanently = defaults.bool(forKey: Keys.deleteCachesPermanently)
         self.quitAllHotKeyEnabled = defaults.bool(forKey: Keys.quitAllHotKeyEnabled)
+        self.menuBarStats = defaults.bool(forKey: Keys.menuBarStats)
     }
 
     /// Common places developers keep code, if they exist.
