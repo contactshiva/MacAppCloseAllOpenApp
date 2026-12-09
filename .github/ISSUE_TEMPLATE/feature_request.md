@@ -1,6 +1,6 @@
 ---
 name: Feature request
-about: Suggest an idea or enhancement for Mac Assistant
+about: Suggest an idea or enhancement for MacCare
 title: '[FEATURE] '
 labels: enhancement
 assignees: ''

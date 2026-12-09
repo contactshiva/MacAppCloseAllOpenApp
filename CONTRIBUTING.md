@@ -1,12 +1,12 @@
-# Contributing to Mac Assistant
+# Contributing to MacCare
 
-Thank you for your interest in contributing to **Mac Assistant** (formerly CloseAll)! We welcome bug reports, feature suggestions, and code contributions that help keep Macs fast, tidy and safe.
+Thank you for your interest in contributing to **MacCare** (formerly CloseAll)! We welcome bug reports, feature suggestions, and code contributions that help keep Macs fast, tidy and safe.
 
 ---
 
 ## 🛠️ Development Setup
 
-Mac Assistant is a Swift package built with **Swift** and **SwiftUI** with zero external dependencies:
+MacCare is a Swift package built with **Swift** and **SwiftUI** with zero external dependencies:
 
 ```bash
 # Clone repository
@@ -20,7 +20,7 @@ swift test
 ./scripts/build.sh
 
 # Run locally (opens the main window)
-open "Mac Assistant.app"
+open "Noteskart MacCare.app"
 ```
 
 ---
@@ -38,7 +38,7 @@ When submitting a bug report, include:
 
 ## 💡 Suggesting Features
 
-We welcome ideas for improving Mac Assistant! Any new cleanup category must delete only through `PathGuard` / `TrashService` and needs unit tests.
+We welcome ideas for improving MacCare! Any new cleanup category must delete only through `PathGuard` / `TrashService` and needs unit tests.
 Please provide:
 - A clear description of the problem the feature solves.
 - Any suggested keyboard shortcuts or UI considerations.

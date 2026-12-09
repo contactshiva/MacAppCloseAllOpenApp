@@ -4,8 +4,8 @@ set -euo pipefail
 DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )/.." && pwd )"
 cd "$DIR"
 
-APP_NAME="Mac Assistant"
-EXECUTABLE="MacAssistant"
+APP_NAME="Noteskart MacCare"
+EXECUTABLE="MacCare"
 
 echo "=== Installing $APP_NAME to Applications ==="
 
@@ -23,17 +23,21 @@ rm -rf "$TARGET_DIR/$APP_NAME.app"
 cp -R "$APP_NAME.app" "$TARGET_DIR/$APP_NAME.app"
 echo "Installed successfully to: $TARGET_DIR/$APP_NAME.app"
 
-if [ -d "$TARGET_DIR/CloseAll.app" ]; then
-    echo "Note: the old CloseAll.app is still in $TARGET_DIR. Your settings were imported; you can delete it."
-fi
+for OLD in "CloseAll.app" "Mac Assistant.app"; do
+    if [ -d "$TARGET_DIR/$OLD" ]; then
+        echo "Note: the old $OLD is still in $TARGET_DIR. Your settings were imported; you can delete it."
+    fi
+done
 
-# CLI shortcuts: macassistant (new) and closeall (kept as an alias)
+# CLI shortcuts: maccare (new) and closeall (kept as an alias)
 BIN="$TARGET_DIR/$APP_NAME.app/Contents/MacOS/$EXECUTABLE"
 for CLI_DIR in /usr/local/bin "$HOME/.local/bin"; do
     if [ -d "$CLI_DIR" ] && [ -w "$CLI_DIR" ]; then
+        ln -sf "$BIN" "$CLI_DIR/maccare"
+        # Older command names keep working.
         ln -sf "$BIN" "$CLI_DIR/macassistant"
         ln -sf "$BIN" "$CLI_DIR/closeall"
-        echo "Created CLI shortcuts: $CLI_DIR/macassistant and $CLI_DIR/closeall"
+        echo "Created CLI shortcuts: $CLI_DIR/maccare (plus macassistant and closeall aliases)"
         break
     fi
 done
@@ -41,4 +45,4 @@ done
 echo ""
 echo "You can now:"
 echo "1. Open $TARGET_DIR/$APP_NAME.app — it lives in your menu bar and opens its main window from the Dock."
-echo "2. Run 'macassistant --quit-now' or 'macassistant --undo' from your terminal."
+echo "2. Run 'maccare --quit-now' or 'maccare --undo' from your terminal."

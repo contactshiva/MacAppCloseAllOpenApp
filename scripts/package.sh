@@ -4,8 +4,8 @@ set -euo pipefail
 DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )/.." && pwd )"
 cd "$DIR"
 
-APP_NAME="Mac Assistant"
-ASSET="MacAssistant"
+APP_NAME="Noteskart MacCare"
+ASSET="MacCare"
 VERSION="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' Resources/Info.plist)"
 
 echo "=== Packaging $APP_NAME $VERSION for Distribution ==="

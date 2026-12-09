@@ -4,8 +4,8 @@ set -euo pipefail
 DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )/.." && pwd )"
 cd "$DIR"
 
-APP_NAME="Mac Assistant"
-EXECUTABLE="MacAssistant"
+APP_NAME="Noteskart MacCare"
+EXECUTABLE="MacCare"
 # ARCH=universal (default) builds for Apple silicon and Intel; ARCH=arm64 or ARCH=x86_64 builds one.
 ARCH="${ARCH:-universal}"
 if [ "$ARCH" = "universal" ]; then

@@ -1,4 +1,4 @@
-name: Build and Release Mac Assistant
+name: Build and Release MacCare
 
 on:
   push:
@@ -29,9 +29,9 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/')
         with:
           files: |
-            dist/MacAssistant.dmg
-            dist/MacAssistant.pkg
-            dist/MacAssistant-*.zip
+            dist/MacCare.dmg
+            dist/MacCare.pkg
+            dist/MacCare-*.zip
             dist/checksums.txt
           draft: false
           prerelease: false

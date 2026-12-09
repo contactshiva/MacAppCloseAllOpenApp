@@ -2,7 +2,7 @@
 
 ## Supported Versions
 
-Only the latest release of Mac Assistant (formerly CloseAll) receives active security updates and patches.
+Only the latest release of MacCare (formerly CloseAll) receives active security updates and patches.
 
 | Version | Supported          |
 | ------- | ------------------ |
@@ -13,7 +13,7 @@ Only the latest release of Mac Assistant (formerly CloseAll) receives active sec
 
 ## Reporting a Vulnerability
 
-Mac Assistant quits user-space applications and cleans up files. Every delete goes through an allow-list (`PathGuard`) that refuses system locations, files are moved to the Trash by default, and every change is logged to `~/Library/Logs/MacAssistant/operations.log`. The app makes no network requests.
+MacCare quits user-space applications and cleans up files. Every delete goes through an allow-list (`PathGuard`) that refuses system locations, files are moved to the Trash by default, and every change is logged to `~/Library/Logs/MacCare/operations.log`. The app makes no network requests.
 
 If you discover a security vulnerability (such as unintended process termination, deleting files outside the allowed cleanup locations, or privilege escalation issues):
 
