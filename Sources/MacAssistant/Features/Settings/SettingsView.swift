@@ -59,6 +59,13 @@ public struct SettingsView: View {
                     .help("When on, opening Mac Assistant from the Dock or Spotlight quits all apps instead of showing the main window")
                 Toggle("Single left-click on menu bar icon quits all apps", isOn: $settings.singleClickMenuBarQuits)
                     .help("Right-click still opens the menu")
+                Toggle("Global shortcut \(HotKeyManager.displayString) quits all apps", isOn: $settings.quitAllHotKeyEnabled)
+                    .help("Works from any app while Mac Assistant is running")
+            }
+
+            Section(header: Text("Cleanup").font(.headline)) {
+                Toggle("Delete caches, logs and build folders permanently (skip the Trash)", isOn: $settings.deleteCachesPermanently)
+                    .help("Off: everything goes to the Trash first. Personal files such as Downloads and app bundles always go to the Trash.")
             }
         }
         .padding()

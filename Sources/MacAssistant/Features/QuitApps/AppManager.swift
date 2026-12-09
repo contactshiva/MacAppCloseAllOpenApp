@@ -73,8 +73,37 @@ public final class AppManager: ObservableObject {
         }
     }
 
+    /// When each running app was last brought to the front (only known since Mac Assistant started).
+    private var lastActivated: [pid_t: Date] = [:]
+    private let trackingStarted = Date()
+
+    /// Minutes since the app was last in front. Apps not activated since Mac Assistant started count from
+    /// the later of their launch and Mac Assistant's start, so a fresh launch never makes everything "idle".
+    public func idleMinutes(_ item: AppItem) -> Int {
+        let running = NSRunningApplication(processIdentifier: item.id)
+        if running?.isActive == true { return 0 }
+        let reference = lastActivated[item.id] ?? max(running?.launchDate ?? trackingStarted, trackingStarted)
+        return Int(Date().timeIntervalSince(reference) / 60)
+    }
+
+    /// Unprotected regular apps not used for at least `minutes` (never the frontmost app).
+    public func idleApps(minutes: Int) -> [AppItem] {
+        closableRegularApps.filter { idleMinutes($0) >= minutes }
+    }
+
     private func setupWorkspaceObservers() {
         let notificationCenter = workspace.notificationCenter
+        notificationCenter.addObserver(forName: NSWorkspace.didActivateApplicationNotification, object: nil, queue: .main) { [weak self] note in
+            if let app = note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication {
+                self?.lastActivated[app.processIdentifier] = Date()
+            }
+        }
+        notificationCenter.addObserver(forName: NSWorkspace.didDeactivateApplicationNotification, object: nil, queue: .main) { [weak self] note in
+            // Leaving an app also counts as "last used now".
+            if let app = note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication {
+                self?.lastActivated[app.processIdentifier] = Date()
+            }
+        }
         notificationCenter.addObserver(forName: NSWorkspace.didLaunchApplicationNotification, object: nil, queue: .main) { [weak self] _ in
             self?.refreshApps()
         }

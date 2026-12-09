@@ -65,6 +65,14 @@ final class PathGuardTests: XCTestCase {
         }
     }
 
+    func testExactItemsAllowOnlyThemselves() throws {
+        let guardrail = PathGuard(allowedRoots: [], allowedItems: [allowed])
+        XCTAssertTrue(guardrail.isAllowed(allowed))
+        XCTAssertFalse(guardrail.isAllowed(allowed.appendingPathComponent("app")))
+        XCTAssertFalse(guardrail.isAllowed(root))
+        XCTAssertFalse(guardrail.isAllowed(outside))
+    }
+
     func testRefusesNonFileURL() {
         let guardrail = PathGuard(allowedRoots: [allowed])
         XCTAssertFalse(guardrail.isAllowed(URL(string: "https://example.com/Caches/x")!))

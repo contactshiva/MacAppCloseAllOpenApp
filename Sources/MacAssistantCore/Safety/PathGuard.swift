@@ -22,6 +22,8 @@ public enum PathGuardError: Error, Equatable, CustomStringConvertible {
 /// allowed roots and not inside any protected system location.
 public struct PathGuard: Sendable {
     public let allowedRoots: [URL]
+    /// Exact items that may be removed themselves (e.g. ~/.pub-cache) without allowing their parent folder.
+    public let allowedItems: [URL]
 
     /// Locations that are never touched, even if an allowed root were misconfigured to contain them.
     public static let protectedPrefixes: [String] = [
@@ -30,8 +32,9 @@ public struct PathGuard: Sendable {
         "/Library/Apple", "/Applications/Utilities", "/cores", "/dev", "/Volumes/Recovery"
     ]
 
-    public init(allowedRoots: [URL]) {
+    public init(allowedRoots: [URL], allowedItems: [URL] = []) {
         self.allowedRoots = allowedRoots.map { PathGuard.canonical($0) }
+        self.allowedItems = allowedItems.map { PathGuard.canonical($0) }
     }
 
     /// Default roots for Phase 0: user-level caches, logs, developer data and Trash.
@@ -85,6 +88,10 @@ public struct PathGuard: Sendable {
 
         for prefix in PathGuard.protectedPrefixes where path == prefix || path.hasPrefix(prefix + "/") {
             throw PathGuardError.protectedSystemPath(path)
+        }
+
+        if allowedItems.contains(where: { $0.path == path }) {
+            return resolved
         }
 
         for root in allowedRoots {

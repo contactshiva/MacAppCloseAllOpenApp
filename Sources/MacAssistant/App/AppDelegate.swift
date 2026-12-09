@@ -45,6 +45,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             return
         }
 
+        if args.contains("--scan") {
+            runScanReport()
+            return
+        }
+
         if args.contains("--undo") || args.contains("-u") {
             AppManager.shared.undoLastQuit { count in
                 print("Mac Assistant: Reopened \(count) application(s).")
@@ -54,6 +59,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         }
 
         setupStatusBar()
+        HotKeyManager.shared.start()
 
         if args.contains("--settings") || args.contains("-s") {
             openMainWindow(section: .settings)
@@ -184,6 +190,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         NSApp.setActivationPolicy(.accessory)
     }
 
+    /// Read-only: prints what System Junk and Developer Cleanup would find. Never removes anything.
+    private func runScanReport() {
+        Task { @MainActor in
+            let context = CleanupStore.makeContext()
+            let categories = await CleanupEngine.scan(SystemJunkRules.all + DeveloperRules.all, context: context)
+            for category in categories {
+                let note = category.note.map { "  (\($0))" } ?? ""
+                print("\(category.title): \(ByteFormat.string(category.totalSize)) in \(category.items.count) items, \(ByteFormat.string(category.defaultSelectedSize)) pre-selected\(note)")
+                for item in category.items.prefix(5) {
+                    print("    \(item.selectedByDefault ? "[x]" : "[ ]") \(item.title)  \(item.size.map(ByteFormat.string) ?? "-")")
+                }
+            }
+            let total = categories.reduce(Int64(0)) { $0 + $1.defaultSelectedSize }
+            print("Pre-selected total: \(ByteFormat.string(total)) (nothing was removed)")
+            exit(0)
+        }
+    }
+
     private static func printUsage() {
         print("""
         Mac Assistant (formerly CloseAll) - Mac care from your menu bar
@@ -195,6 +219,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
           macassistant --force, -f      With --quit-now: force quit (unsaved work is lost)
           macassistant --undo, -u       Re-launch the applications closed last time
           macassistant --settings, -s   Open Settings
+          macassistant --scan           Print what cleanup would find (read-only)
           macassistant --version, -v    Print the version
           macassistant --help, -h       Show this help message
 

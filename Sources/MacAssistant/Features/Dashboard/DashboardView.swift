@@ -47,6 +47,10 @@ struct DashboardView: View {
     @StateObject private var model = DashboardModel()
     @ObservedObject private var appManager = AppManager.shared
     @ObservedObject private var navigation = NavigationModel.shared
+    @ObservedObject private var junk = CleanupStore.systemJunk
+    @ObservedObject private var developer = CleanupStore.developer
+    @ObservedObject private var startup = StartupStore.shared
+    @State private var smartScanRunning = false
 
     private let columns = [GridItem(.adaptive(minimum: 240), spacing: 16)]
 
@@ -58,6 +62,8 @@ struct DashboardView: View {
                 if !model.hasFullDiskAccess {
                     fullDiskAccessBanner
                 }
+
+                smartScan
 
                 LazyVGrid(columns: columns, spacing: 16) {
                     diskCard
@@ -89,6 +95,81 @@ struct DashboardView: View {
                 Label("Refresh", systemImage: "arrow.clockwise")
             }
         }
+    }
+
+    // MARK: Smart Scan
+
+    private var smartScan: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack {
+                Image(systemName: "sparkle.magnifyingglass")
+                    .font(.system(size: 26))
+                    .foregroundColor(.accentColor)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Smart Scan").font(.title2.bold())
+                    Text("Checks junk files, developer caches and startup items in one go. Nothing is removed until you review it.")
+                        .font(.callout).foregroundColor(.secondary)
+                }
+                Spacer()
+                Button {
+                    Task { await runSmartScan() }
+                } label: {
+                    if smartScanRunning {
+                        ProgressView().controlSize(.small).frame(width: 90)
+                    } else {
+                        Label(junk.lastScanDate == nil ? "Run Smart Scan" : "Scan Again", systemImage: "play.fill")
+                    }
+                }
+                .buttonStyle(.borderedProminent)
+                .controlSize(.large)
+                .disabled(smartScanRunning)
+            }
+
+            if junk.lastScanDate != nil || developer.lastScanDate != nil {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 220), spacing: 12)], spacing: 12) {
+                    resultTile("System Junk", symbol: "trash", value: ByteFormat.string(junk.selectedSize),
+                               caption: "ready to clean · \(ByteFormat.string(junk.totalFound)) found", section: .cleanup)
+                    resultTile("Developer Cleanup", symbol: "hammer", value: ByteFormat.string(developer.selectedSize),
+                               caption: "ready to clean · \(ByteFormat.string(developer.totalFound)) found", section: .developer)
+                    resultTile("Startup Items", symbol: "power", value: "\(startup.items.filter { $0.scope == .userAgent }.count) agents",
+                               caption: startup.orphanCount > 0 ? "\(startup.orphanCount) left by deleted apps" : "nothing broken found",
+                               section: .startup, warn: startup.orphanCount > 0)
+                }
+            }
+        }
+        .padding(18)
+        .background(RoundedRectangle(cornerRadius: 14).fill(Color.accentColor.opacity(0.07)))
+        .overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.accentColor.opacity(0.2)))
+    }
+
+    private func resultTile(_ title: String, symbol: String, value: String, caption: String, section: AppSection, warn: Bool = false) -> some View {
+        Button {
+            navigation.selection = section
+        } label: {
+            HStack(spacing: 12) {
+                Image(systemName: symbol).font(.title3).foregroundColor(warn ? .orange : .accentColor).frame(width: 26)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title).font(.caption.weight(.semibold)).foregroundColor(.secondary)
+                    Text(value).font(.title3.bold())
+                    Text(caption).font(.caption2).foregroundColor(.secondary)
+                }
+                Spacer()
+                Image(systemName: "chevron.right").foregroundColor(.secondary)
+            }
+            .padding(12)
+            .background(RoundedRectangle(cornerRadius: 10).fill(Color(nsColor: .controlBackgroundColor)))
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func runSmartScan() async {
+        smartScanRunning = true
+        async let a: Void = junk.scan()
+        async let b: Void = developer.scan()
+        async let c: Void = startup.load()
+        _ = await (a, b, c)
+        model.refresh()
+        smartScanRunning = false
     }
 
     private var fullDiskAccessBanner: some View {

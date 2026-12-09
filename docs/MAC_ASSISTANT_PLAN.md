@@ -4,7 +4,7 @@
 > Mac care app that cleans space, keeps the Mac healthy, and runs the routine maintenance macOS doesn't
 > offer in one place.
 >
-> Status: **Phase 0 (Foundation) done** on 2026-12-09 — Swift package, rename + settings migration, core safety services, main window shell with Dashboard and Quit Apps. Next: Phase 1.
+> Status: **Phase 0 (Foundation) and Phase 1 (v2.0 "Cleaner") done** on 2026-12-09. Not yet in Phase 1: Quit-All profiles. Next: Phase 2 (v2.1 "Care").
 
 ---
 
@@ -242,7 +242,7 @@ Behaviour change to decide: today **clicking the Dock icon instantly quits all a
 | Phase | Scope | Rough size |
 | :--- | :--- | :--- |
 | **0. Foundation** ✅ | SwiftPM migration, folder layout, rename + defaults migration, new main window shell, `ProcessRunner`, `PathGuard`, `OperationLog`, FDA onboarding | 1 sprint |
-| **1. v2.0 "Cleaner"** | Dashboard/Smart Scan, Quit Apps upgrades, System Junk, Developer Cleanup, Space Lens, Uninstaller, Startup Items | 2–3 sprints |
+| **1. v2.0 "Cleaner"** ✅ | Dashboard/Smart Scan, Quit Apps upgrades, System Junk, Developer Cleanup, Space Lens, Uninstaller, Startup Items | 2–3 sprints |
 | **2. v2.1 "Care"** | Maintenance toolbox, Menu bar monitor, Performance, Battery, Keep Awake, Privacy, Security Checkup | 2 sprints |
 | **3. v2.2 "Automate"** | App updates, scheduled scans & alerts, App Intents/Shortcuts, duplicate finder, universal binary | 1–2 sprints |
 | **Release hygiene** | Developer ID signing + notarization (ad-hoc signing triggers Gatekeeper warnings and FDA is awkward without a stable signature), new icon, website page, Homebrew cask | parallel |

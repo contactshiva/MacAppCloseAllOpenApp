@@ -124,6 +124,11 @@ struct MainWindowView: View {
         switch section {
         case .dashboard: DashboardView()
         case .quitApps: QuitAppsView()
+        case .cleanup: SystemJunkView()
+        case .developer: DeveloperCleanupView()
+        case .spaceLens: SpaceLensView()
+        case .uninstaller: UninstallerView()
+        case .startup: StartupItemsView()
         case .settings: SettingsView()
         default: ComingSoonView(section: section)
         }

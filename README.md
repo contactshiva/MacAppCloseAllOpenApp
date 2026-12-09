@@ -28,9 +28,15 @@ CloseAll started as a 1-click "Quit All Applications" utility. Mac Assistant kee
 ## ✨ Features
 
 ### Available now
-- **📊 Dashboard** — disk space, memory and swap, open apps, Trash size, and uptime, refreshed live.
+- **📊 Dashboard & Smart Scan** — one button checks junk, developer caches and startup items; live disk, memory, swap, Trash and uptime.
+- **🗑️ System Junk** — user caches, logs, crash reports, old installers, old Downloads, Mail attachment copies, iOS firmware and backups, Trash. Caches and logs of running apps are never pre-selected.
+- **🔨 Developer Cleanup** — Xcode DerivedData, Archives, Device Support, simulator caches and unavailable simulators; npm, Yarn, pnpm, Bun, pip, Gradle, CocoaPods, SwiftPM, Go, Cargo, Homebrew, Deno, pub and Maven caches; Docker prune; and stale `node_modules`, `build`, `.dart_tool`, `target`, `.build`, `.gradle`, `Pods`… in the project folders you choose.
+- **🔍 Space Lens** — drill into any folder sorted by size, plus Spotlight-powered "Large Files" and "Large & Unused" lists.
+- **📦 Uninstaller** — remove apps with their caches, preferences, containers, saved state and launch agents; "Reset App" without reinstalling; find leftovers of apps you already deleted.
+- **⏻ Startup Items** — your LaunchAgents with running state, enable/disable switches, and removal of agents whose program no longer exists; read-only view of system agents and daemons.
 - **⚡️ Quit Apps** (the original CloseAll):
-  - Quit all open apps with one click from the menu bar, the main window or the CLI.
+  - Quit all open apps with one click from the menu bar, the main window, the CLI or an optional ⌃⌥⌘Q shortcut.
+  - Per-app memory and CPU (including helper processes), sort by usage, and **Quit Idle Apps** you haven't used for a while.
   - Protect apps with the shield; Finder is protected by default.
   - Graceful quit first (apps with unsaved documents can ask you), then SIGTERM / SIGKILL for stubborn apps.
   - **Reopen** everything you just closed.
@@ -40,9 +46,15 @@ CloseAll started as a 1-click "Quit All Applications" utility. Mac Assistant kee
 - **⌨️ CLI** — `macassistant` (and the old `closeall` alias) for Terminal, Raycast, Alfred and Shortcuts.
 
 ### Coming next (see the [roadmap](docs/MAC_ASSISTANT_PLAN.md))
-| v2.0 — Clean up | v2.1 — Care | v2.2 — Automate |
-| :--- | :--- | :--- |
-| System Junk · Developer Cleanup · Space Lens disk map · App Uninstaller with leftovers · Startup Items | Maintenance toolbox (DNS, Spotlight, LaunchServices…) · Menu bar stats · Battery health · Keep Awake · Privacy · Security Checkup | App updates · Scheduled scans & low-disk alerts · Shortcuts actions · Duplicate finder |
+| v2.1 — Care | v2.2 — Automate |
+| :--- | :--- |
+| Maintenance toolbox (DNS, Spotlight, LaunchServices…) · Menu bar stats · Battery health · Keep Awake · Privacy · Security Checkup | App updates · Scheduled scans & low-disk alerts · Shortcuts actions · Duplicate finder |
+
+### How cleanup stays safe
+- Nothing is removed until you review it; personal files (Downloads, backups, archives) are never pre-selected.
+- Every removal passes `PathGuard`: only the exact folders a category owns, never system locations, `..` or symlink escapes.
+- Files go to the **Trash** by default (Settings → Cleanup lets caches/logs/build folders skip the Trash).
+- Every change is written to `~/Library/Logs/MacAssistant/operations.log`. Try `macassistant --scan` for a read-only report.
 
 ## 🛠️ Usage
 
@@ -62,6 +74,7 @@ macassistant --quit-now   # Quit all open applications and exit
 macassistant -q --force   # Force quit all (unsaved work is lost)
 macassistant --undo       # Reopen apps closed last time
 macassistant --settings   # Open Settings
+macassistant --scan       # Print what cleanup would find (read-only)
 macassistant --version    # Print the version
 ```
 
@@ -91,14 +104,22 @@ Sources/
 ├── MacAssistant/                   # The app (AppKit lifecycle + SwiftUI)
 │   ├── App/                        # AppDelegate (menu bar, Dock, CLI flags), main window + sidebar
 │   ├── Features/
-│   │   ├── Dashboard/              # Live system overview
-│   │   ├── QuitApps/               # Quit-all engine (AppManager), menu bar popover, window view
+│   │   ├── Dashboard/              # Live overview + Smart Scan
+│   │   ├── Cleanup/                # Shared scan → review → clean screen (System Junk, Developer)
+│   │   ├── SpaceLens/              # Folder sizes, large & unused files
+│   │   ├── Uninstaller/            # Apps + leftovers, orphaned leftovers
+│   │   ├── Startup/                # Launch agents & daemons
+│   │   ├── QuitApps/               # Quit-all engine (AppManager), memory/CPU, idle apps, menu bar popover
 │   │   └── Settings/               # Settings, protected apps, activity log, about
-│   └── Shared/                     # Floating HUD
+│   └── Shared/                     # Floating HUD, global hotkey
 └── MacAssistantCore/               # UI-free, unit-tested logic
+    ├── Cleanup/                    # CleanupRule protocol, System Junk + Developer rules, CleanupEngine
+    ├── SpaceLens/                  # Folder measuring, Spotlight large-file search
+    ├── Apps/                       # Installed apps, leftover & orphan finder
+    ├── Startup/                    # LaunchAgent/Daemon parsing and launchctl control
     ├── Settings/                   # SettingsManager + CloseAll → Mac Assistant migration
     ├── Safety/                     # PathGuard (delete allow-list), TrashService, OperationLog
-    └── System/                     # ProcessRunner, PrivilegedRunner, SystemInfo, Permissions
+    └── System/                     # ProcessRunner, PrivilegedRunner, SystemInfo, ProcessStats, Permissions
 Tests/MacAssistantCoreTests/        # XCTest suite
 Resources/                          # Info.plist, app icon
 Casks/                              # Homebrew casks (mac-assistant.rb, legacy closeall.rb)

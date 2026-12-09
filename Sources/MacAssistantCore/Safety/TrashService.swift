@@ -23,7 +23,8 @@ public struct TrashService {
         }
     }
 
-    public func trash(_ urls: [URL]) -> Outcome {
+    /// Moves items to the Trash, or deletes them permanently when `permanently` is true.
+    public func trash(_ urls: [URL], permanently: Bool = false) -> Outcome {
         var outcome = Outcome()
         let fm = FileManager.default
         for url in urls {
@@ -35,7 +36,10 @@ public struct TrashService {
                 }
                 let size = DiskUsage.allocatedSize(of: safeURL)
                 if dryRun {
-                    log.record("dry-run-trash", safeURL.path)
+                    log.record(permanently ? "dry-run-delete" : "dry-run-trash", safeURL.path)
+                } else if permanently {
+                    try fm.removeItem(at: safeURL)
+                    log.record("delete", "\(safeURL.path) (\(ByteFormat.string(size)))")
                 } else {
                     try fm.trashItem(at: safeURL, resultingItemURL: nil)
                     log.record("trash", "\(safeURL.path) (\(ByteFormat.string(size)))")

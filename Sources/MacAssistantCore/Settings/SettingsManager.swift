@@ -16,6 +16,10 @@ public final class SettingsManager: ObservableObject {
         public static let singleClickMenuBarQuits = "MacAssistant_SingleClickMenuBarQuits"
         public static let escalateToForceQuit = "MacAssistant_EscalateToForceQuit"
         public static let lastQuitApps = "MacAssistant_LastQuitApps"
+        public static let projectFolders = "MacAssistant_ProjectFolders"
+        public static let staleProjectDays = "MacAssistant_StaleProjectDays"
+        public static let deleteCachesPermanently = "MacAssistant_DeleteCachesPermanently"
+        public static let quitAllHotKeyEnabled = "MacAssistant_QuitAllHotKeyEnabled"
     }
 
     // Default Whitelist: Only protect macOS desktop shell (Finder) by default so desktop icons don't glitch.
@@ -53,6 +57,26 @@ public final class SettingsManager: ObservableObject {
         didSet { defaults.set(escalateToForceQuit, forKey: Keys.escalateToForceQuit) }
     }
 
+    /// Folders Developer Cleanup searches for node_modules, build, target… (absolute paths).
+    @Published public var projectFolders: [String] {
+        didSet { defaults.set(projectFolders, forKey: Keys.projectFolders) }
+    }
+
+    /// Project build folders untouched this many days are pre-selected.
+    @Published public var staleProjectDays: Int {
+        didSet { defaults.set(staleProjectDays, forKey: Keys.staleProjectDays) }
+    }
+
+    /// Delete caches, logs and build folders outright instead of moving them to the Trash.
+    @Published public var deleteCachesPermanently: Bool {
+        didSet { defaults.set(deleteCachesPermanently, forKey: Keys.deleteCachesPermanently) }
+    }
+
+    /// Global ⌃⌥⌘Q shortcut for Quit All. Off by default.
+    @Published public var quitAllHotKeyEnabled: Bool {
+        didSet { defaults.set(quitAllHotKeyEnabled, forKey: Keys.quitAllHotKeyEnabled) }
+    }
+
     private convenience init() {
         let defaults = UserDefaults.standard
         if let legacy = UserDefaults(suiteName: SettingsMigration.legacyDomain) {
@@ -77,6 +101,17 @@ public final class SettingsManager: ObservableObject {
         self.dockActionInstantQuit = defaults.bool(forKey: Keys.dockActionInstantQuit)
         self.singleClickMenuBarQuits = defaults.bool(forKey: Keys.singleClickMenuBarQuits)
         self.escalateToForceQuit = defaults.object(forKey: Keys.escalateToForceQuit) as? Bool ?? true
+        self.projectFolders = defaults.stringArray(forKey: Keys.projectFolders) ?? SettingsManager.suggestedProjectFolders()
+        self.staleProjectDays = defaults.object(forKey: Keys.staleProjectDays) as? Int ?? 30
+        self.deleteCachesPermanently = defaults.bool(forKey: Keys.deleteCachesPermanently)
+        self.quitAllHotKeyEnabled = defaults.bool(forKey: Keys.quitAllHotKeyEnabled)
+    }
+
+    /// Common places developers keep code, if they exist.
+    public static func suggestedProjectFolders(home: URL = FileManager.default.homeDirectoryForCurrentUser) -> [String] {
+        ["Developer", "Projects", "Code", "code", "dev", "src", "repos", "GitHub", "workspace"]
+            .map { home.appendingPathComponent($0).path }
+            .filter { FileManager.default.fileExists(atPath: $0) }
     }
 
     public func isWhitelisted(bundleIdentifier: String?) -> Bool {
