@@ -52,6 +52,7 @@ struct QuitAppsView: View {
     @State private var sort: SortOrder = .memory
     @State private var idleThreshold = 60
     @State private var confirmIdle = false
+    @State private var pendingProfile: QuitProfile?
 
     private var apps: [AppItem] {
         var list = appManager.regularApps
@@ -88,6 +89,15 @@ struct QuitAppsView: View {
                     } label: {
                         Label("Reopen (\(appManager.lastQuitApps.count))", systemImage: "arrow.counterclockwise")
                     }
+                }
+                if !settings.quitProfiles.isEmpty {
+                    Menu("Quit All Except…") {
+                        ForEach(settings.quitProfiles) { profile in
+                            Button(profile.name) { pendingProfile = profile }
+                        }
+                    }
+                    .fixedSize()
+                    .disabled(appManager.closableRegularApps.isEmpty || appManager.isQuitting)
                 }
                 Button(role: .destructive) {
                     confirmQuitAll = true
@@ -142,6 +152,16 @@ struct QuitAppsView: View {
             }
         } message: {
             Text("Every app that isn't shielded will be asked to quit. Apps with unsaved documents will ask you first\(forceMode ? " — except in Force Quit mode, where unsaved work is lost" : "").")
+        }
+        .confirmationDialog("Quit all except “\(pendingProfile?.name ?? "")”?", isPresented: Binding(get: { pendingProfile != nil }, set: { if !$0 { pendingProfile = nil } })) {
+            Button("Quit All", role: .destructive) {
+                if let profile = pendingProfile {
+                    appManager.quitAll(force: forceMode, alsoKeep: Set(profile.keepBundleIDs))
+                }
+                pendingProfile = nil
+            }
+        } message: {
+            Text("Protected apps and the profile's apps stay open.")
         }
         .confirmationDialog("Quit \(idleApps.count) idle apps?", isPresented: $confirmIdle) {
             Button("Quit Idle Apps", role: .destructive) {

@@ -21,6 +21,13 @@ public final class SettingsManager: ObservableObject {
         public static let deleteCachesPermanently = "MacAssistant_DeleteCachesPermanently"
         public static let quitAllHotKeyEnabled = "MacAssistant_QuitAllHotKeyEnabled"
         public static let menuBarStats = "MacAssistant_MenuBarStats"
+        public static let quitProfiles = "MacAssistant_QuitProfiles"
+        public static let weeklyScan = "MacAssistant_WeeklyScan"
+        public static let lowDiskAlert = "MacAssistant_LowDiskAlert"
+        public static let lowDiskPercent = "MacAssistant_LowDiskPercent"
+        public static let lastAutoScan = "MacAssistant_LastAutoScan"
+        public static let lastLowDiskAlert = "MacAssistant_LastLowDiskAlert"
+        public static let allowURLQuit = "MacAssistant_AllowURLQuit"
     }
 
     // Default Whitelist: Only protect macOS desktop shell (Finder) by default so desktop icons don't glitch.
@@ -83,6 +90,44 @@ public final class SettingsManager: ObservableObject {
         didSet { defaults.set(menuBarStats, forKey: Keys.menuBarStats) }
     }
 
+    /// Quit All profiles ("keep these open too").
+    @Published public var quitProfiles: [QuitProfile] {
+        didSet { defaults.set(try? JSONEncoder().encode(quitProfiles), forKey: Keys.quitProfiles) }
+    }
+
+    /// Run a read-only Smart Scan weekly and notify when there's a lot to clean.
+    @Published public var weeklyScan: Bool {
+        didSet { defaults.set(weeklyScan, forKey: Keys.weeklyScan) }
+    }
+
+    /// Notify when free space drops under `lowDiskPercent`.
+    @Published public var lowDiskAlert: Bool {
+        didSet { defaults.set(lowDiskAlert, forKey: Keys.lowDiskAlert) }
+    }
+
+    @Published public var lowDiskPercent: Int {
+        didSet { defaults.set(lowDiskPercent, forKey: Keys.lowDiskPercent) }
+    }
+
+    /// Let macassistant://quit-all links quit apps without asking first (for Shortcuts). Off by default.
+    @Published public var allowURLQuit: Bool {
+        didSet { defaults.set(allowURLQuit, forKey: Keys.allowURLQuit) }
+    }
+
+    public var lastAutoScan: Date? {
+        get { defaults.object(forKey: Keys.lastAutoScan) as? Date }
+        set { defaults.set(newValue, forKey: Keys.lastAutoScan) }
+    }
+
+    public var lastLowDiskAlert: Date? {
+        get { defaults.object(forKey: Keys.lastLowDiskAlert) as? Date }
+        set { defaults.set(newValue, forKey: Keys.lastLowDiskAlert) }
+    }
+
+    public func profile(named name: String) -> QuitProfile? {
+        quitProfiles.first { $0.name.caseInsensitiveCompare(name) == .orderedSame }
+    }
+
     private convenience init() {
         let defaults = UserDefaults.standard
         if let legacy = UserDefaults(suiteName: SettingsMigration.legacyDomain) {
@@ -112,6 +157,11 @@ public final class SettingsManager: ObservableObject {
         self.deleteCachesPermanently = defaults.bool(forKey: Keys.deleteCachesPermanently)
         self.quitAllHotKeyEnabled = defaults.bool(forKey: Keys.quitAllHotKeyEnabled)
         self.menuBarStats = defaults.bool(forKey: Keys.menuBarStats)
+        self.quitProfiles = defaults.data(forKey: Keys.quitProfiles).flatMap { try? JSONDecoder().decode([QuitProfile].self, from: $0) } ?? []
+        self.weeklyScan = defaults.object(forKey: Keys.weeklyScan) as? Bool ?? true
+        self.lowDiskAlert = defaults.object(forKey: Keys.lowDiskAlert) as? Bool ?? true
+        self.lowDiskPercent = defaults.object(forKey: Keys.lowDiskPercent) as? Int ?? 10
+        self.allowURLQuit = defaults.bool(forKey: Keys.allowURLQuit)
     }
 
     /// Common places developers keep code, if they exist.

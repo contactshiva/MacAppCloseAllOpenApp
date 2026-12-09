@@ -6,7 +6,13 @@ cd "$DIR"
 
 APP_NAME="Mac Assistant"
 EXECUTABLE="MacAssistant"
-ARCH="${ARCH:-arm64}"
+# ARCH=universal (default) builds for Apple silicon and Intel; ARCH=arm64 or ARCH=x86_64 builds one.
+ARCH="${ARCH:-universal}"
+if [ "$ARCH" = "universal" ]; then
+    ARCH_FLAGS=(--arch arm64 --arch x86_64)
+else
+    ARCH_FLAGS=(--arch "$ARCH")
+fi
 
 echo "=== Building $APP_NAME for macOS ($ARCH) ==="
 
@@ -31,8 +37,8 @@ cp "Resources/AppIcon.icns" "$RESOURCES_DIR/AppIcon.icns"
 cp "Resources/Info.plist" "$APP_DIR/Contents/Info.plist"
 
 echo "2. Compiling Swift package (release)..."
-swift build -c release --arch "$ARCH"
-BIN_DIR="$(swift build -c release --arch "$ARCH" --show-bin-path)"
+swift build -c release "${ARCH_FLAGS[@]}"
+BIN_DIR="$(swift build -c release "${ARCH_FLAGS[@]}" --show-bin-path)"
 cp "$BIN_DIR/$EXECUTABLE" "$MACOS_DIR/$EXECUTABLE"
 
 echo "3. Code signing bundle (ad-hoc)..."

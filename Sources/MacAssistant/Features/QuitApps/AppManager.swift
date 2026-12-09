@@ -198,8 +198,9 @@ public final class AppManager: ObservableObject {
     /// Quits all eligible applications with single click
     /// - Parameters:
     ///   - force: If true, uses forceTerminate() (SIGKILL); otherwise graceful terminate()
+    ///   - alsoKeep: Extra bundle IDs to leave running (a Quit-All profile), on top of the protected apps.
     ///   - completion: Callback with count of quit apps
-    public func quitAll(force: Bool = false, completion: ((Int, [String]) -> Void)? = nil) {
+    public func quitAll(force: Bool = false, alsoKeep: Set<String> = [], completion: ((Int, [String]) -> Void)? = nil) {
         guard !isQuitting else { return }
         isQuitting = true
         pendingSavePromptApps.removeAll()
@@ -212,6 +213,9 @@ public final class AppManager: ObservableObject {
         if settings.closeAccessoryApps {
             let closableAccessory = accessoryApps.filter { !settings.isWhitelisted(bundleIdentifier: $0.bundleIdentifier) }
             targets.append(contentsOf: closableAccessory)
+        }
+        if !alsoKeep.isEmpty {
+            targets.removeAll { alsoKeep.contains($0.bundleIdentifier) }
         }
 
         guard !targets.isEmpty else {

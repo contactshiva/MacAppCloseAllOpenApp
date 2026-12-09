@@ -3,8 +3,8 @@ import MacAssistantCore
 
 /// Every module in the sidebar. Order = sidebar order.
 enum AppSection: String, CaseIterable, Identifiable {
-    case dashboard, quitApps, cleanup, developer, spaceLens, uninstaller, startup
-    case performance, maintenance, privacy, security, settings
+    case dashboard, quitApps, cleanup, developer, spaceLens, duplicates, uninstaller, startup
+    case performance, maintenance, updates, privacy, security, settings
 
     var id: String { rawValue }
 
@@ -15,6 +15,8 @@ enum AppSection: String, CaseIterable, Identifiable {
         case .cleanup: return "System Junk"
         case .developer: return "Developer Cleanup"
         case .spaceLens: return "Space Lens"
+        case .duplicates: return "Duplicates"
+        case .updates: return "Updates"
         case .uninstaller: return "Uninstaller"
         case .startup: return "Startup Items"
         case .performance: return "Performance"
@@ -32,6 +34,8 @@ enum AppSection: String, CaseIterable, Identifiable {
         case .cleanup: return "trash"
         case .developer: return "hammer"
         case .spaceLens: return "circle.circle"
+        case .duplicates: return "doc.on.doc"
+        case .updates: return "arrow.down.app"
         case .uninstaller: return "app.badge.checkmark"
         case .startup: return "power"
         case .performance: return "memorychip"
@@ -45,8 +49,8 @@ enum AppSection: String, CaseIterable, Identifiable {
     var group: String {
         switch self {
         case .dashboard, .quitApps: return "Overview"
-        case .cleanup, .developer, .spaceLens, .uninstaller: return "Clean Up"
-        case .startup, .performance, .maintenance: return "Speed & Care"
+        case .cleanup, .developer, .spaceLens, .duplicates, .uninstaller: return "Clean Up"
+        case .startup, .performance, .maintenance, .updates: return "Speed & Care"
         case .privacy, .security: return "Protect"
         case .settings: return "App"
         }
@@ -133,6 +137,8 @@ struct MainWindowView: View {
         case .maintenance: MaintenanceView()
         case .privacy: PrivacyView()
         case .security: SecurityView()
+        case .updates: UpdatesView()
+        case .duplicates: DuplicatesView()
         case .settings: SettingsView()
         default: ComingSoonView(section: section)
         }

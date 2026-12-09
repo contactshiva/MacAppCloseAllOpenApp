@@ -31,6 +31,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private var mainWindow: NSWindow?
     private var statsCancellables = Set<AnyCancellable>()
     private var statsRunning = false
+    private var launchedByURL = false
+
+    func applicationWillFinishLaunching(_ notification: Notification) {
+        NSAppleEventManager.shared().setEventHandler(self, andSelector: #selector(handleURLEvent(_:reply:)),
+                                                     forEventClass: AEEventClass(kInternetEventClass), andEventID: AEEventID(kAEGetURL))
+    }
+
+    @objc private func handleURLEvent(_ event: NSAppleEventDescriptor, reply: NSAppleEventDescriptor) {
+        guard let string = event.paramDescriptor(forKeyword: keyDirectObject)?.stringValue, let url = URL(string: string) else { return }
+        launchedByURL = true
+        // Run after launch finishes so the menu bar and settings are ready.
+        DispatchQueue.main.async { AutomationController.shared.handle(url) }
+    }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         AppDelegate.shared = self
@@ -64,6 +77,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
         setupStatusBar()
         HotKeyManager.shared.start()
+        AutomationController.shared.start()
+
+        // Started by macOS at login: stay quietly in the menu bar.
+        if AutomationController.launchedAsLoginItem { return }
 
         if args.contains("--settings") || args.contains("-s") {
             openMainWindow(section: .settings)
@@ -75,7 +92,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             return
         }
 
-        handleDockOrExternalTrigger()
+        // If a macassistant:// link launched us, its event arrives right after launch: let it run instead
+        // of also opening the window (or, in classic mode, quitting everything).
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { [weak self] in
+            guard let self = self, !self.launchedByURL else { return }
+            self.handleDockOrExternalTrigger()
+        }
     }
 
     // MARK: - Dock & External Reopen Handling
@@ -258,6 +280,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
           macassistant --undo, -u       Re-launch the applications closed last time
           macassistant --settings, -s   Open Settings
           macassistant --scan           Print what cleanup would find (read-only)
+          open "macassistant://quit-all?profile=Coding"   Links for Shortcuts, Raycast, Alfred
+            (quit-all, undo, smart-scan, open/<section>, keep-awake?minutes=30, keep-awake?off, maintenance/<task>)
           macassistant --version, -v    Print the version
           macassistant --help, -h       Show this help message
 

@@ -30,6 +30,10 @@ public struct SettingsView: View {
                 .tabItem { Label("Protected Apps", systemImage: "shield.checkered") }
                 .tag(1)
 
+            AutomationSettingsView()
+                .tabItem { Label("Automation", systemImage: "gearshape.2") }
+                .tag(4)
+
             activityTab
                 .tabItem { Label("Activity Log", systemImage: "list.bullet.rectangle") }
                 .tag(2)

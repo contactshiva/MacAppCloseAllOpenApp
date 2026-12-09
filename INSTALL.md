@@ -59,6 +59,7 @@ macassistant -q --force   # Force quit all (unsaved work is lost)
 macassistant --undo       # Reopen the apps closed last time
 macassistant --settings   # Open Settings
 macassistant --scan       # Print what cleanup would find (read-only)
+open "macassistant://smart-scan"   # Links for Shortcuts / Raycast / Alfred — see Settings → Automation
 macassistant --version    # Print the version
 macassistant --help       # Show help
 ```
