@@ -51,8 +51,8 @@ public struct SettingsView: View {
                 Toggle("Include Menu Bar / Accessory apps", isOn: $settings.closeAccessoryApps)
                     .help("When checked, also closes non-system menu bar utility apps")
 
-                Toggle("Automatically terminate stubborn/unresponsive apps", isOn: $settings.escalateToForceQuit)
-                    .help("If an application ignores standard quit requests (e.g. background Electron/Qt/browser processes), automatically escalate to force terminate")
+                Toggle("Force quit apps that do not close in 2 seconds (unsaved work is lost)", isOn: $settings.escalateToForceQuit)
+                    .help("Off by default. When on, an app that is still open is killed, even if it is asking you to save.")
             }
 
             Section(header: Text("Dock & Shortcut Behavior").font(.headline)) {
@@ -160,7 +160,7 @@ public struct SettingsView: View {
             Text("CloseAll for macOS")
                 .font(.title2.bold())
 
-            Text("Version 1.0.0 (Apple Silicon Native)")
+            Text("Version 1.0.1 (Apple Silicon Native)")
                 .font(.subheadline)
                 .foregroundColor(.secondary)
 

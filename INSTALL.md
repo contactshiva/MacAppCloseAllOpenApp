@@ -22,7 +22,7 @@ This guide covers all methods to install, configure, and troubleshoot **CloseAll
 ---
 
 ### Option 3: Portable ZIP Archive
-1. Download **[`CloseAll-v1.0.0.zip`](https://github.com/contactshiva/MacAppCloseAllOpenApp/releases/latest/download/CloseAll-v1.0.0.zip)**.
+1. Download **[`CloseAll-v1.0.1.zip`](https://github.com/contactshiva/MacAppCloseAllOpenApp/releases/latest/download/CloseAll-v1.0.1.zip)**.
 2. Unzip the file and move `CloseAll.app` to your `/Applications` directory.
 
 ---
@@ -97,8 +97,8 @@ CloseAll includes a lightweight CLI tool (`closeall`) that you can trigger from 
 # Immediately quit all open applications
 closeall --quit-now
 
-# Force quit all open applications immediately (SIGKILL)
-closeall --force
+# Force quit all open applications immediately (SIGKILL, unsaved work is lost)
+closeall --quit-now --force
 
 # Undo / Reopen recently closed applications
 closeall --undo

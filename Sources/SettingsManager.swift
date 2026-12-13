@@ -82,7 +82,9 @@ public final class SettingsManager: ObservableObject {
         self.closeAccessoryApps = defaults.bool(forKey: kCloseAccessoryApps)
         self.dockActionInstantQuit = defaults.object(forKey: kDockActionInstantQuit) != nil ? defaults.bool(forKey: kDockActionInstantQuit) : true
         self.singleClickMenuBarQuits = defaults.bool(forKey: kSingleClickMenuBarQuits)
-        self.escalateToForceQuit = defaults.object(forKey: kEscalateToForceQuit) != nil ? defaults.bool(forKey: kEscalateToForceQuit) : true
+        // Off unless the user turns it on: an app that is still open is often showing a "Save changes?" box,
+        // and killing it loses that work.
+        self.escalateToForceQuit = defaults.bool(forKey: kEscalateToForceQuit)
     }
 
     public func isWhitelisted(bundleIdentifier: String?) -> Bool {

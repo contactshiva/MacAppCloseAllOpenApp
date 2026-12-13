@@ -38,7 +38,7 @@ On macOS, quitting multiple applications is slow and tedious:
 | :--- | :--- | :--- | :--- |
 | **CloseAll Disk Image** | `.dmg` | **Most Users (Drag to Applications)** | [**Download CloseAll.dmg**](https://github.com/contactshiva/MacAppCloseAllOpenApp/releases/latest/download/CloseAll.dmg) |
 | **CloseAll Installer** | `.pkg` | **System Admins & Automated Installs** | [**Download CloseAll.pkg**](https://github.com/contactshiva/MacAppCloseAllOpenApp/releases/latest/download/CloseAll.pkg) |
-| **Portable Archive** | `.zip` | **Direct File Extraction** | [**Download CloseAll-v1.0.0.zip**](https://github.com/contactshiva/MacAppCloseAllOpenApp/releases/latest/download/CloseAll-v1.0.0.zip) |
+| **Portable Archive** | `.zip` | **Direct File Extraction** | [**Download CloseAll-v1.0.1.zip**](https://github.com/contactshiva/MacAppCloseAllOpenApp/releases/latest/download/CloseAll-v1.0.1.zip) |
 
 *(For Homebrew instructions and source compilation, see [INSTALL.md](INSTALL.md)).*
 
@@ -63,7 +63,8 @@ On macOS, quitting multiple applications is slow and tedious:
 - **💾 Safe Document Handling & Multi-Stage Termination**:
   - Sends standard Cocoa `terminate()` first to allow applications with unsaved changes to prompt.
   - Dynamically polls for exit every 100ms.
-  - Automatically escalates to `SIGTERM` and `SIGKILL` for stubborn background apps (Chrome, Telegram, Electron, Qt).
+  - Apps that are still open are left alone, so a "Save changes?" box is never cut off.
+  - Force quitting apps that do not close is optional and off by default. Turn it on in Preferences only if you accept losing unsaved work.
 - **↩️ 1-Click Undo / Reopen**:
   - Accidental click? Hit **Reopen** (or run `closeall --undo`) to immediately restore all apps closed in the last session.
 - **⌨️ Terminal & Scripting CLI**:
@@ -105,7 +106,7 @@ Click the `✕` icon in your macOS status bar to view:
 Run `closeall` from any shell:
 ```bash
 closeall --quit-now    # Instantly quit all open applications
-closeall --force       # Force-kill all open applications (SIGKILL)
+closeall -q --force    # Force-kill all open applications (SIGKILL, unsaved work is lost)
 closeall --undo        # Restore apps closed in the previous session
 closeall --settings    # Open Preferences & Whitelist window
 closeall --help        # Display CLI help

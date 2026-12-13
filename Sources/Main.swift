@@ -182,7 +182,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         Usage:
           CloseAll                  Launch application (Menu Bar / Dock mode)
           CloseAll --quit-now, -q   Immediately quit all open applications and exit
-          CloseAll --force, -f      Force quit all open applications immediately
+          CloseAll -q --force       Force quit all open applications (unsaved work is lost)
           CloseAll --undo, -u       Re-launch recently closed applications
           CloseAll --settings, -s   Open the settings & whitelist configuration window
           CloseAll --help, -h       Show this help message

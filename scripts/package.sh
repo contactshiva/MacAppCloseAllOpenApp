@@ -9,7 +9,7 @@ echo "=== Packaging CloseAll for Distribution ==="
 # 1. Build app
 ./scripts/build.sh
 
-VERSION="1.0.0"
+VERSION="1.0.1"
 DIST_DIR="$DIR/dist"
 mkdir -p "$DIST_DIR"
 

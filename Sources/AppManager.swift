@@ -290,7 +290,7 @@ public final class AppManager: ObservableObject {
                     if unclosedNames.isEmpty {
                         HUDController.shared.show(message: "Closed \(closedCount) \(closedCount == 1 ? "app" : "apps")", icon: "checkmark.circle.fill")
                     } else {
-                        HUDController.shared.show(message: "Closed \(closedCount) apps (\(unclosedNames.count) pending save)", icon: "exclamationmark.triangle.fill")
+                        HUDController.shared.show(message: "Closed \(closedCount) apps (\(unclosedNames.count) still open, check for unsaved work)", icon: "exclamationmark.triangle.fill")
                     }
                 }
 
